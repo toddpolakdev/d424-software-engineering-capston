@@ -1,0 +1,38 @@
+.page {
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.hero {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #1d4ed8;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.description {
+  max-width: 680px;
+  margin: 18px 0 0;
+  color: #475569;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
