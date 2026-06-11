@@ -1,0 +1,75 @@
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.statusMessage {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.resultCount {
+  margin: 0 0 16px;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.contactCell {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.contactName {
+  margin: 0 0 6px;
+  color: #172033;
+  font-weight: 800;
+}
+
+.iconText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.iconText svg {
+  flex: 0 0 auto;
+  color: #2454c6;
+}
+
+.actionsCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actionsCell svg {
+  margin-right: 6px;
+}
+
+@media (max-width: 700px) {
+  .toolbar {
+    justify-content: stretch;
+  }
+
+  .toolbar > * {
+    width: 100%;
+  }
+
+  .contactCell {
+    align-items: flex-start;
+  }
+
+  .actionsCell {
+    flex-direction: column;
+  }
+}

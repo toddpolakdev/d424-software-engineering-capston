@@ -1,0 +1,77 @@
+.page {
+  min-height: 100vh;
+  padding: 48px 24px;
+  background: #f4f7fb;
+  color: #172033;
+}
+
+.card {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #dde5f0;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(23, 32, 51, 0.08);
+}
+
+.backLink {
+  display: inline-block;
+  margin-bottom: 24px;
+  color: #2454c6;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #2454c6;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+}
+
+.description {
+  max-width: 720px;
+  margin: 16px 0 0;
+  color: #4b5875;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.actions {
+  flex-shrink: 0;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 32px 16px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+  }
+}

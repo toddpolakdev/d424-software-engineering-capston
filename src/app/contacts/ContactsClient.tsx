@@ -1,0 +1,283 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  FiBriefcase,
+  FiEdit2,
+  FiMail,
+  FiPhone,
+  FiTrash2,
+} from "react-icons/fi";
+import { Avatar } from "@/components/Avatar/Avatar";
+import { Badge } from "@/components/Badge/Badge";
+import { Button } from "@/components/Button/Button";
+import {
+  ContactCategory,
+  ContactForm,
+  ContactFormValues,
+} from "@/components/ContactForm/ContactForm";
+import { DataGrid } from "@/components/DataGrid/DataGrid";
+import { EmptyState } from "@/components/EmptyState/EmptyState";
+import { SearchField } from "@/components/SearchField/SearchField";
+import styles from "./contacts.module.css";
+
+type Contact = ContactFormValues & {
+  id: string;
+  avatarColor: string;
+};
+
+const contactColumns = [
+  { key: "contact", label: "Contact" },
+  { key: "phone", label: "Phone" },
+  { key: "company", label: "Company" },
+  { key: "category", label: "Type" },
+  { key: "actions", label: "Actions" },
+];
+
+const avatarColors = ["#2454c6", "#7e22ce", "#db2777", "#ea580c", "#16a34a"];
+
+const initialContacts: Contact[] = [
+  {
+    id: "1",
+    name: "Jordan Smith",
+    email: "jordan@example.com",
+    phone: "555-0142",
+    company: "Brightside Consulting",
+    notes: "",
+    category: "Client",
+    avatarColor: "#2454c6",
+  },
+  {
+    id: "2",
+    name: "Taylor Brooks",
+    email: "taylor@example.com",
+    phone: "555-0198",
+    company: "Northwind Office Supply",
+    notes: "",
+    category: "Lead",
+    avatarColor: "#db2777",
+  },
+  {
+    id: "3",
+    name: "Morgan Lee",
+    email: "morgan@example.com",
+    phone: "555-0117",
+    company: "Summit Creative Group",
+    notes: "",
+    category: "Partner",
+    avatarColor: "#16a34a",
+  },
+];
+
+function createContactId() {
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return Date.now().toString();
+}
+
+function getNextAvatarColor(contactCount: number) {
+  return avatarColors[contactCount % avatarColors.length];
+}
+
+function getBadgeVariant(category: ContactCategory) {
+  return category.toLowerCase() as "client" | "lead" | "vendor" | "partner";
+}
+
+export function ContactsClient() {
+  const [contacts, setContacts] = useState<Contact[]>(initialContacts);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingContactId, setEditingContactId] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
+
+  const editingContact = useMemo(() => {
+    return contacts.find((contact) => contact.id === editingContactId) ?? null;
+  }, [contacts, editingContactId]);
+
+  function openAddForm() {
+    setEditingContactId(null);
+    setStatusMessage("");
+    setIsFormOpen(true);
+  }
+
+  function closeForm() {
+    setEditingContactId(null);
+    setIsFormOpen(false);
+  }
+
+  function handleSaveContact(values: ContactFormValues) {
+    if (editingContactId) {
+      setContacts((currentContacts) =>
+        currentContacts.map((contact) =>
+          contact.id === editingContactId
+            ? {
+                ...contact,
+                ...values,
+              }
+            : contact,
+        ),
+      );
+
+      setStatusMessage("Contact updated successfully.");
+    } else {
+      const newContact: Contact = {
+        id: createContactId(),
+        ...values,
+        avatarColor: getNextAvatarColor(contacts.length),
+      };
+
+      setContacts((currentContacts) => [newContact, ...currentContacts]);
+      setSearchTerm("");
+      setStatusMessage("Contact added successfully.");
+    }
+
+    closeForm();
+  }
+
+  function handleEditContact(contactId: string) {
+    setEditingContactId(contactId);
+    setStatusMessage("");
+    setIsFormOpen(true);
+  }
+
+  function handleDeleteContact(contact: Contact) {
+    const shouldDelete = window.confirm(`Delete ${contact.name}?`);
+
+    if (!shouldDelete) {
+      return;
+    }
+
+    setContacts((currentContacts) =>
+      currentContacts.filter(
+        (currentContact) => currentContact.id !== contact.id,
+      ),
+    );
+
+    if (editingContactId === contact.id) {
+      closeForm();
+    }
+
+    setStatusMessage("Contact deleted successfully.");
+  }
+
+  const filteredContacts = useMemo(() => {
+    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+
+    if (!normalizedSearchTerm) {
+      return contacts;
+    }
+
+    return contacts.filter((contact) => {
+      const searchableText = [
+        contact.name,
+        contact.email,
+        contact.phone,
+        contact.company,
+        contact.notes,
+        contact.category,
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return searchableText.includes(normalizedSearchTerm);
+    });
+  }, [contacts, searchTerm]);
+
+  const contactRows = filteredContacts.map((contact) => ({
+    id: contact.id,
+    values: {
+      contact: (
+        <div className={styles.contactCell}>
+          <Avatar name={contact.name} color={contact.avatarColor} />
+
+          <div>
+            <p className={styles.contactName}>{contact.name}</p>
+
+            <p className={styles.iconText}>
+              <FiMail aria-hidden="true" />
+              {contact.email}
+            </p>
+          </div>
+        </div>
+      ),
+      phone: (
+        <p className={styles.iconText}>
+          <FiPhone aria-hidden="true" />
+          {contact.phone}
+        </p>
+      ),
+      company: (
+        <p className={styles.iconText}>
+          <FiBriefcase aria-hidden="true" />
+          {contact.company}
+        </p>
+      ),
+      category: (
+        <Badge variant={getBadgeVariant(contact.category)}>
+          {contact.category}
+        </Badge>
+      ),
+      actions: (
+        <div className={styles.actionsCell}>
+          <Button
+            variant="secondary"
+            onClick={() => handleEditContact(contact.id)}
+          >
+            <FiEdit2 aria-hidden="true" />
+            Edit
+          </Button>
+
+          <Button variant="danger" onClick={() => handleDeleteContact(contact)}>
+            <FiTrash2 aria-hidden="true" />
+            Delete
+          </Button>
+        </div>
+      ),
+    },
+  }));
+
+  return (
+    <>
+      <div className={styles.toolbar}>
+        <Button onClick={isFormOpen ? closeForm : openAddForm}>
+          {isFormOpen ? "Close Form" : "Add Contact"}
+        </Button>
+      </div>
+
+      {statusMessage && <p className={styles.statusMessage}>{statusMessage}</p>}
+
+      {isFormOpen && (
+        <ContactForm
+          key={editingContact?.id ?? "new-contact"}
+          initialValues={editingContact ?? undefined}
+          submitLabel={editingContact ? "Update Contact" : "Save Contact"}
+          onSubmit={handleSaveContact}
+          onCancel={closeForm}
+        />
+      )}
+
+      <SearchField
+        id="contact-search"
+        label="Search contacts"
+        placeholder="Search by name, email, phone, company, or type"
+        value={searchTerm}
+        onChange={setSearchTerm}
+      />
+
+      <p className={styles.resultCount}>
+        Showing {filteredContacts.length} of {contacts.length} contacts
+      </p>
+
+      {contactRows.length > 0 ? (
+        <DataGrid columns={contactColumns} rows={contactRows} />
+      ) : (
+        <EmptyState
+          title="No contacts found"
+          message="Try searching by a different name, email, phone number, company, or contact type."
+        />
+      )}
+    </>
+  );
+}

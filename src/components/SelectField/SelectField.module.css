@@ -1,0 +1,45 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  color: #172033;
+  font-weight: 700;
+}
+
+.required {
+  color: #b91c1c;
+}
+
+.select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #172033;
+  font: inherit;
+}
+
+.select:focus {
+  border-color: #2454c6;
+  outline: 3px solid rgba(36, 84, 198, 0.15);
+}
+
+.selectError {
+  border-color: #b91c1c;
+}
+
+.selectError:focus {
+  border-color: #b91c1c;
+  outline: 3px solid rgba(185, 28, 28, 0.15);
+}
+
+.error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.9rem;
+}

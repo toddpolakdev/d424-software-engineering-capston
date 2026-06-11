@@ -1,0 +1,20 @@
+.emptyState {
+  padding: 32px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: #172033;
+  font-size: 1.25rem;
+}
+
+.message {
+  max-width: 520px;
+  margin: 10px auto 0;
+  color: #64748b;
+  line-height: 1.6;
+}

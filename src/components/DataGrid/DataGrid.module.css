@@ -1,0 +1,65 @@
+.grid {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.headerRow,
+.row {
+  display: flex;
+}
+
+.headerRow {
+  background: #f8fafc;
+}
+
+.row {
+  border-top: 1px solid #e2e8f0;
+}
+
+.headerCell,
+.cell {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+}
+
+.headerCell {
+  color: #475569;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cell {
+  color: #172033;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .headerRow {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .cell {
+    padding: 0;
+  }
+
+  .cell::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+}

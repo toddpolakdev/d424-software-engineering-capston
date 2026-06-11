@@ -1,3 +1,4 @@
+import { Button } from "@/components/Button/Button";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -13,6 +14,13 @@ export default function Home() {
           viewing reports, and supporting small business customer relationship
           workflows.
         </p>
+
+        <div className={styles.actions}>
+          <Button href="/contacts">View Contacts</Button>
+          <Button href="/reports" variant="secondary">
+            View Reports
+          </Button>
+        </div>
       </section>
     </main>
   );

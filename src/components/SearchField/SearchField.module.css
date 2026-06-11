@@ -1,0 +1,23 @@
+.field {
+  margin-bottom: 24px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+}
+
+.input:focus {
+  border-color: #2454c6;
+  outline: 3px solid rgba(36, 84, 198, 0.15);
+}

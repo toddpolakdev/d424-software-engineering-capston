@@ -1,0 +1,34 @@
+.form {
+  margin-bottom: 28px;
+  padding: 24px;
+  border: 1px solid #dde5f0;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.grid > * {
+  flex: 1 1 240px;
+}
+
+.fullWidth {
+  flex-basis: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+@media (max-width: 700px) {
+  .actions {
+    flex-direction: column;
+  }
+}

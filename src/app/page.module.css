@@ -1,22 +1,23 @@
 .page {
   min-height: 100vh;
-  padding: 40px 24px;
-  background: #f1f5f9;
-  color: #0f172a;
+  padding: 48px 24px;
+  background: #f4f7fb;
+  color: #172033;
 }
 
 .hero {
   max-width: 960px;
   margin: 0 auto;
-  padding: 32px;
+  padding: 40px;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border: 1px solid #dde5f0;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(23, 32, 51, 0.08);
 }
 
 .eyebrow {
   margin: 0 0 12px;
-  color: #1d4ed8;
+  color: #2454c6;
   font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -25,14 +26,43 @@
 
 .title {
   margin: 0;
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.1;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.05;
 }
 
 .description {
-  max-width: 680px;
-  margin: 18px 0 0;
-  color: #475569;
+  max-width: 720px;
+  margin: 20px 0 0;
+  color: #4b5875;
   font-size: 1.125rem;
   line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.primaryButton {
+  background: #2454c6;
+  color: #ffffff;
+}
+
+.secondaryButton {
+  background: #eef3ff;
+  color: #2454c6;
 }
