@@ -23,37 +23,88 @@
 .contactCell {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 0.875rem;
+  min-width: 0;
+}
+
+.contactCell > div {
+  min-width: 0;
 }
 
 .contactName {
-  margin: 0 0 6px;
-  color: #172033;
-  font-weight: 800;
+  margin: 0;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .iconText {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
+  align-items: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0.35rem 0 0;
   color: #64748b;
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .iconText svg {
   flex: 0 0 auto;
-  color: #2454c6;
+  margin-top: 0.15rem;
+}
+
+.contactCell .iconText {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.formSection {
+  scroll-margin-top: 6rem;
+}
+
+.toast {
+  position: fixed;
+  top: 1.5rem;
+  right: 1.5rem;
+  z-index: 50;
+  max-width: 24rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 0.875rem;
+  background: #f0fdf4;
+  color: #166534;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.inlineEditForm {
+  padding: 1.25rem;
+  background: #fff7ed;
+}
+
+.inlineEditForm form {
+  margin-bottom: 0;
+  background: #fff7ed;
 }
 
 .actionsCell {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: max-content;
+}
+
+.actionsCell button {
+  min-height: 2.15rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.6rem;
+  font-size: 0.875rem;
 }
 
 .actionsCell svg {
-  margin-right: 6px;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 @media (max-width: 700px) {

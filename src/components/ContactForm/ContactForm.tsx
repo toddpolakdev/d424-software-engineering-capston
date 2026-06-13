@@ -142,7 +142,7 @@ export function ContactForm({
           label="Phone"
           type="tel"
           value={values.phone}
-          placeholder="555-0142"
+          placeholder="(614) 555-0142"
           required
           error={errors.phone}
           onChange={(value) => updateField("phone", value)}
@@ -158,17 +158,19 @@ export function ContactForm({
           onChange={(value) => updateField("company", value)}
         />
 
-        <SelectField
-          id="category"
-          label="Contact Type"
-          value={values.category}
-          options={categoryOptions}
-          required
-          error={errors.category}
-          onChange={(value) =>
-            updateField("category", value as ContactCategory)
-          }
-        />
+        <div className={styles.categoryField}>
+          <SelectField
+            id="category"
+            label="Contact Type"
+            value={values.category}
+            options={categoryOptions}
+            required
+            error={errors.category}
+            onChange={(value) =>
+              updateField("category", value as ContactCategory)
+            }
+          />
+        </div>
 
         <div className={styles.fullWidth}>
           <FormField

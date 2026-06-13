@@ -20,6 +20,10 @@
   flex-basis: 100%;
 }
 
+.categoryField {
+  flex: 0 1 12rem;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

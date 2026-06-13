@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   FiBriefcase,
   FiEdit2,
@@ -19,55 +19,20 @@ import {
 import { DataGrid } from "@/components/DataGrid/DataGrid";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { SearchField } from "@/components/SearchField/SearchField";
+import { ContactViewModel } from "@/lib/contact-mappers";
 import styles from "./contacts.module.css";
 
-type Contact = ContactFormValues & {
-  id: string;
-  avatarColor: string;
-};
+type Contact = ContactViewModel;
 
 const contactColumns = [
-  { key: "contact", label: "Contact" },
-  { key: "phone", label: "Phone" },
-  { key: "company", label: "Company" },
-  { key: "category", label: "Type" },
-  { key: "actions", label: "Actions" },
+  { key: "contact", label: "Contact", width: "minmax(20rem, 2fr)" },
+  { key: "phone", label: "Phone", width: "minmax(10rem, 0.8fr)" },
+  { key: "company", label: "Company", width: "minmax(13rem, 1.2fr)" },
+  { key: "category", label: "Type", width: "6rem" },
+  { key: "actions", label: "Actions", width: "7rem" },
 ];
 
 const avatarColors = ["#2454c6", "#7e22ce", "#db2777", "#ea580c", "#16a34a"];
-
-const initialContacts: Contact[] = [
-  {
-    id: "1",
-    name: "Jordan Smith",
-    email: "jordan@example.com",
-    phone: "555-0142",
-    company: "Brightside Consulting",
-    notes: "",
-    category: "Client",
-    avatarColor: "#2454c6",
-  },
-  {
-    id: "2",
-    name: "Taylor Brooks",
-    email: "taylor@example.com",
-    phone: "555-0198",
-    company: "Northwind Office Supply",
-    notes: "",
-    category: "Lead",
-    avatarColor: "#db2777",
-  },
-  {
-    id: "3",
-    name: "Morgan Lee",
-    email: "morgan@example.com",
-    phone: "555-0117",
-    company: "Summit Creative Group",
-    notes: "",
-    category: "Partner",
-    avatarColor: "#16a34a",
-  },
-];
 
 function createContactId() {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -85,12 +50,28 @@ function getBadgeVariant(category: ContactCategory) {
   return category.toLowerCase() as "client" | "lead" | "vendor" | "partner";
 }
 
-export function ContactsClient() {
+type ContactsClientProps = {
+  initialContacts: Contact[];
+};
+
+export function ContactsClient({ initialContacts }: ContactsClientProps) {
   const [contacts, setContacts] = useState<Contact[]>(initialContacts);
   const [searchTerm, setSearchTerm] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState("");
+  const [toastMessage, setToastMessage] = useState("");
+
+  useEffect(() => {
+    if (!toastMessage) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      setToastMessage("");
+    }, 3000);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [toastMessage]);
 
   const editingContact = useMemo(() => {
     return contacts.find((contact) => contact.id === editingContactId) ?? null;
@@ -98,13 +79,16 @@ export function ContactsClient() {
 
   function openAddForm() {
     setEditingContactId(null);
-    setStatusMessage("");
+    setToastMessage("");
     setIsFormOpen(true);
   }
-
   function closeForm() {
     setEditingContactId(null);
     setIsFormOpen(false);
+  }
+
+  function closeEditForm() {
+    setEditingContactId(null);
   }
 
   function handleSaveContact(values: ContactFormValues) {
@@ -120,26 +104,29 @@ export function ContactsClient() {
         ),
       );
 
-      setStatusMessage("Contact updated successfully.");
-    } else {
-      const newContact: Contact = {
-        id: createContactId(),
-        ...values,
-        avatarColor: getNextAvatarColor(contacts.length),
-      };
-
-      setContacts((currentContacts) => [newContact, ...currentContacts]);
-      setSearchTerm("");
-      setStatusMessage("Contact added successfully.");
+      setEditingContactId(null);
+      setToastMessage("Contact updated successfully.");
+      return;
     }
 
-    closeForm();
+    const newContact: Contact = {
+      id: createContactId(),
+      ...values,
+      avatarColor: getNextAvatarColor(contacts.length),
+    };
+
+    setContacts((currentContacts) => [newContact, ...currentContacts]);
+    setSearchTerm("");
+    setIsFormOpen(false);
+    setToastMessage("Contact added successfully.");
   }
 
   function handleEditContact(contactId: string) {
-    setEditingContactId(contactId);
-    setStatusMessage("");
-    setIsFormOpen(true);
+    setIsFormOpen(false);
+    setToastMessage("");
+    setEditingContactId((currentEditingId) =>
+      currentEditingId === contactId ? null : contactId,
+    );
   }
 
   function handleDeleteContact(contact: Contact) {
@@ -159,7 +146,7 @@ export function ContactsClient() {
       closeForm();
     }
 
-    setStatusMessage("Contact deleted successfully.");
+    setToastMessage("Contact deleted successfully.");
   }
 
   const filteredContacts = useMemo(() => {
@@ -226,16 +213,28 @@ export function ContactsClient() {
             onClick={() => handleEditContact(contact.id)}
           >
             <FiEdit2 aria-hidden="true" />
-            Edit
+
+            {/* {editingContactId === contact.id ? "Close" : "Edit"} */}
           </Button>
 
           <Button variant="danger" onClick={() => handleDeleteContact(contact)}>
             <FiTrash2 aria-hidden="true" />
-            Delete
           </Button>
         </div>
       ),
     },
+    expandedContent:
+      editingContactId === contact.id ? (
+        <div className={styles.inlineEditForm}>
+          <ContactForm
+            key={contact.id}
+            initialValues={contact}
+            submitLabel="Update Contact"
+            onSubmit={handleSaveContact}
+            onCancel={closeEditForm}
+          />
+        </div>
+      ) : undefined,
   }));
 
   return (
@@ -246,13 +245,16 @@ export function ContactsClient() {
         </Button>
       </div>
 
-      {statusMessage && <p className={styles.statusMessage}>{statusMessage}</p>}
+      {toastMessage && (
+        <div className={styles.toast} role="status" aria-live="polite">
+          {toastMessage}
+        </div>
+      )}
 
       {isFormOpen && (
         <ContactForm
-          key={editingContact?.id ?? "new-contact"}
-          initialValues={editingContact ?? undefined}
-          submitLabel={editingContact ? "Update Contact" : "Save Contact"}
+          key="new-contact"
+          submitLabel="Save Contact"
           onSubmit={handleSaveContact}
           onCancel={closeForm}
         />
