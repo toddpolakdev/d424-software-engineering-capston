@@ -22,6 +22,7 @@ type ContactFormProps = {
   submitLabel?: string;
   onSubmit: (values: ContactFormValues) => void;
   onCancel: () => void;
+  isSubmitting?: boolean;
 };
 
 const categoryOptions = [
@@ -73,6 +74,7 @@ export function ContactForm({
   submitLabel = "Save Contact",
   onSubmit,
   onCancel,
+  isSubmitting = false,
 }: ContactFormProps) {
   const [values, setValues] = useState<ContactFormValues>(
     initialValues ?? defaultValues,
@@ -184,9 +186,16 @@ export function ContactForm({
       </div>
 
       <div className={styles.actions}>
-        <Button type="submit">{submitLabel}</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {submitLabel}
+        </Button>
 
-        <Button type="button" variant="secondary" onClick={onCancel}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
           Cancel
         </Button>
       </div>

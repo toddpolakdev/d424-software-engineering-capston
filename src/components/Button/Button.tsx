@@ -3,12 +3,10 @@ import styles from "./Button.module.css";
 
 type ButtonVariant = "primary" | "secondary" | "danger";
 
-type ButtonProps = {
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   children: React.ReactNode;
   href?: string;
-  type?: "button" | "submit" | "reset";
   variant?: ButtonVariant;
-  onClick?: () => void;
 };
 
 export function Button({
@@ -17,6 +15,8 @@ export function Button({
   type = "button",
   variant = "primary",
   onClick,
+  disabled,
+  ...props
 }: ButtonProps) {
   const className = `${styles.button} ${styles[variant]}`;
 
@@ -29,7 +29,13 @@ export function Button({
   }
 
   return (
-    <button className={className} type={type} onClick={onClick}>
+    <button
+      className={className}
+      type={type}
+      onClick={onClick}
+      disabled={disabled}
+      {...props}
+    >
       {children}
     </button>
   );

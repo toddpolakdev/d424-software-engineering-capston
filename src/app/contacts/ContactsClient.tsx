@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   FiBriefcase,
   FiEdit2,
@@ -20,6 +20,9 @@ import { DataGrid } from "@/components/DataGrid/DataGrid";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { SearchField } from "@/components/SearchField/SearchField";
 import { ContactViewModel } from "@/lib/contact-mappers";
+import { useRouter } from "next/navigation";
+import { createContact, updateContact, deleteContact } from "./actions";
+import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import styles from "./contacts.module.css";
 
 type Contact = ContactViewModel;
@@ -32,20 +35,6 @@ const contactColumns = [
   { key: "actions", label: "Actions", width: "7rem" },
 ];
 
-const avatarColors = ["#2454c6", "#7e22ce", "#db2777", "#ea580c", "#16a34a"];
-
-function createContactId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-
-  return Date.now().toString();
-}
-
-function getNextAvatarColor(contactCount: number) {
-  return avatarColors[contactCount % avatarColors.length];
-}
-
 function getBadgeVariant(category: ContactCategory) {
   return category.toLowerCase() as "client" | "lead" | "vendor" | "partner";
 }
@@ -55,11 +44,14 @@ type ContactsClientProps = {
 };
 
 export function ContactsClient({ initialContacts }: ContactsClientProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const [contacts, setContacts] = useState<Contact[]>(initialContacts);
   const [searchTerm, setSearchTerm] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState("");
+  const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
 
   useEffect(() => {
     if (!toastMessage) {
@@ -72,10 +64,6 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
 
     return () => window.clearTimeout(timeoutId);
   }, [toastMessage]);
-
-  const editingContact = useMemo(() => {
-    return contacts.find((contact) => contact.id === editingContactId) ?? null;
-  }, [contacts, editingContactId]);
 
   function openAddForm() {
     setEditingContactId(null);
@@ -93,32 +81,37 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
 
   function handleSaveContact(values: ContactFormValues) {
     if (editingContactId) {
-      setContacts((currentContacts) =>
-        currentContacts.map((contact) =>
-          contact.id === editingContactId
-            ? {
-                ...contact,
-                ...values,
-              }
-            : contact,
-        ),
-      );
+      startTransition(async () => {
+        const updatedContact = await updateContact(editingContactId, values);
 
-      setEditingContactId(null);
-      setToastMessage("Contact updated successfully.");
+        setContacts((currentContacts) =>
+          currentContacts.map((contact) =>
+            contact.id === editingContactId
+              ? {
+                  ...updatedContact,
+                  avatarColor: contact.avatarColor,
+                }
+              : contact,
+          ),
+        );
+
+        setEditingContactId(null);
+        setToastMessage("Contact updated successfully.");
+        router.refresh();
+      });
+
       return;
     }
 
-    const newContact: Contact = {
-      id: createContactId(),
-      ...values,
-      avatarColor: getNextAvatarColor(contacts.length),
-    };
+    startTransition(async () => {
+      const newContact = await createContact(values);
 
-    setContacts((currentContacts) => [newContact, ...currentContacts]);
-    setSearchTerm("");
-    setIsFormOpen(false);
-    setToastMessage("Contact added successfully.");
+      setContacts((currentContacts) => [newContact, ...currentContacts]);
+      setSearchTerm("");
+      setIsFormOpen(false);
+      setToastMessage("Contact added successfully.");
+      router.refresh();
+    });
   }
 
   function handleEditContact(contactId: string) {
@@ -130,23 +123,31 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
   }
 
   function handleDeleteContact(contact: Contact) {
-    const shouldDelete = window.confirm(`Delete ${contact.name}?`);
+    setContactToDelete(contact);
+  }
 
-    if (!shouldDelete) {
+  function confirmDeleteContact() {
+    if (!contactToDelete) {
       return;
     }
 
-    setContacts((currentContacts) =>
-      currentContacts.filter(
-        (currentContact) => currentContact.id !== contact.id,
-      ),
-    );
+    startTransition(async () => {
+      await deleteContact(contactToDelete.id);
 
-    if (editingContactId === contact.id) {
-      closeForm();
-    }
+      setContacts((currentContacts) =>
+        currentContacts.filter(
+          (currentContact) => currentContact.id !== contactToDelete.id,
+        ),
+      );
 
-    setToastMessage("Contact deleted successfully.");
+      if (editingContactId === contactToDelete.id) {
+        closeForm();
+      }
+
+      setContactToDelete(null);
+      setToastMessage("Contact deleted successfully.");
+      router.refresh();
+    });
   }
 
   const filteredContacts = useMemo(() => {
@@ -211,13 +212,18 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
           <Button
             variant="secondary"
             onClick={() => handleEditContact(contact.id)}
+            disabled={isPending}
           >
             <FiEdit2 aria-hidden="true" />
 
             {/* {editingContactId === contact.id ? "Close" : "Edit"} */}
           </Button>
 
-          <Button variant="danger" onClick={() => handleDeleteContact(contact)}>
+          <Button
+            variant="danger"
+            onClick={() => handleDeleteContact(contact)}
+            disabled={isPending}
+          >
             <FiTrash2 aria-hidden="true" />
           </Button>
         </div>
@@ -229,9 +235,10 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
           <ContactForm
             key={contact.id}
             initialValues={contact}
-            submitLabel="Update Contact"
+            submitLabel={isPending ? "Updating..." : "Update Contact"}
             onSubmit={handleSaveContact}
             onCancel={closeEditForm}
+            isSubmitting={isPending}
           />
         </div>
       ) : undefined,
@@ -240,7 +247,10 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
   return (
     <>
       <div className={styles.toolbar}>
-        <Button onClick={isFormOpen ? closeForm : openAddForm}>
+        <Button
+          onClick={isFormOpen ? closeForm : openAddForm}
+          disabled={isPending}
+        >
           {isFormOpen ? "Close Form" : "Add Contact"}
         </Button>
       </div>
@@ -251,12 +261,32 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
         </div>
       )}
 
+      <ConfirmDialog
+        isOpen={contactToDelete !== null}
+        title="Delete contact?"
+        message={
+          contactToDelete
+            ? `This will permanently delete ${contactToDelete.name}. This action cannot be undone.`
+            : ""
+        }
+        confirmLabel={isPending ? "Deleting..." : "Delete"}
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={confirmDeleteContact}
+        onCancel={() => {
+          if (!isPending) {
+            setContactToDelete(null);
+          }
+        }}
+      />
+
       {isFormOpen && (
         <ContactForm
           key="new-contact"
-          submitLabel="Save Contact"
+          submitLabel={isPending ? "Saving..." : "Save Contact"}
           onSubmit={handleSaveContact}
           onCancel={closeForm}
+          isSubmitting={isPending}
         />
       )}
 
