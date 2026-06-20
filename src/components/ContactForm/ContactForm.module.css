@@ -31,8 +31,74 @@
   margin-top: 22px;
 }
 
+.compact {
+  margin-bottom: 0;
+  padding: 1rem;
+}
+
+.compact .grid {
+  gap: 0.85rem;
+}
+
+.compact .grid > * {
+  flex: 1 1 11rem;
+}
+
+.compact .fullWidth {
+  flex-basis: 100%;
+}
+
+.compact .categoryField {
+  flex: 0 1 10rem;
+}
+
+.compact .actions {
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.compact input,
+.compact select,
+.compact textarea {
+  min-height: 2.5rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.95rem;
+}
+
 @media (max-width: 700px) {
+  .form {
+    padding: 1rem;
+  }
+
+  .grid {
+    gap: 0.9rem;
+  }
+
+  .grid > * {
+    flex-basis: 100%;
+  }
+
+  .categoryField {
+    flex: 0 1 10rem;
+  }
+
   .actions {
     flex-direction: column;
+  }
+
+  .compact {
+    padding: 0.85rem;
+  }
+
+  .compact .grid {
+    gap: 0.75rem;
+  }
+
+  .compact .actions {
+    flex-direction: row;
+  }
+
+  .compact .actions > * {
+    flex: 1;
   }
 }

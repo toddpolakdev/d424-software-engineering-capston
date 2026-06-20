@@ -3,8 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { mapContactToViewModel } from "@/lib/contact-mappers";
-
-const defaultContactOwnerEmail = "user@capstonecrm.com";
+import { requireUser, requireAdmin } from "@/lib/auth-guards";
 
 export type ContactFormValues = {
   name: string;
@@ -16,6 +15,26 @@ export type ContactFormValues = {
 };
 
 export async function createContact(values: ContactFormValues) {
+  const user = await requireUser();
+
+  if (!user.email) {
+    throw new Error("A user email is required to create a contact.");
+  }
+
+  const dbUser = await prisma.user.upsert({
+    where: {
+      email: user.email,
+    },
+    update: {
+      name: user.name ?? user.email,
+    },
+    create: {
+      name: user.name ?? user.email,
+      email: user.email,
+      role: "USER",
+    },
+  });
+
   const contact = await prisma.contact.create({
     data: {
       firstName: values.name,
@@ -27,7 +46,7 @@ export async function createContact(values: ContactFormValues) {
       notes: values.notes || "",
       owner: {
         connect: {
-          email: defaultContactOwnerEmail,
+          id: dbUser.id,
         },
       },
     },
@@ -39,6 +58,7 @@ export async function createContact(values: ContactFormValues) {
 }
 
 export async function updateContact(id: string, values: ContactFormValues) {
+  await requireUser();
   const contact = await prisma.contact.update({
     where: {
       id,
@@ -60,6 +80,7 @@ export async function updateContact(id: string, values: ContactFormValues) {
 }
 
 export async function deleteContact(id: string) {
+  await requireAdmin();
   await prisma.contact.delete({
     where: {
       id,

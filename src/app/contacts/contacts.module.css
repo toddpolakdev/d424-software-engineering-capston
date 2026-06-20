@@ -79,20 +79,21 @@
 
 .inlineEditForm {
   padding: 1.25rem;
-  background: #fff7ed;
+  background: #edf6ff;
 }
 
 .inlineEditForm form {
   margin-bottom: 0;
-  background: #fff7ed;
+  background: #edf6ff;
 }
 
 .actionsCell {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  justify-content: center;
+  align-items: center;
   gap: 0.5rem;
-  width: max-content;
+  width: 100%;
 }
 
 .actionsCell button {
@@ -116,11 +117,53 @@
     width: 100%;
   }
 
+  .resultCount {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
   .contactCell {
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .contactName {
+    font-size: 0.98rem;
+    line-height: 1.25;
+  }
+
+  .iconText {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
   }
 
   .actionsCell {
-    flex-direction: column;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+  }
+
+  .actionsCell button {
+    min-width: 2.35rem;
+    min-height: 2.35rem;
+    padding: 0.45rem;
+  }
+
+  .inlineEditForm {
+    padding: 0;
+  }
+
+  .toast {
+    top: auto;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    max-width: none;
   }
 }

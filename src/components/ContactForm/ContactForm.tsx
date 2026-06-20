@@ -23,6 +23,7 @@ type ContactFormProps = {
   onSubmit: (values: ContactFormValues) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
+  compact?: boolean;
 };
 
 const categoryOptions = [
@@ -75,6 +76,7 @@ export function ContactForm({
   onSubmit,
   onCancel,
   isSubmitting = false,
+  compact = false,
 }: ContactFormProps) {
   const [values, setValues] = useState<ContactFormValues>(
     initialValues ?? defaultValues,
@@ -116,7 +118,10 @@ export function ContactForm({
   }
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
+    <form
+      className={`${styles.form} ${compact ? styles.compact : ""}`}
+      onSubmit={handleSubmit}
+    >
       <div className={styles.grid}>
         <FormField
           id="name"

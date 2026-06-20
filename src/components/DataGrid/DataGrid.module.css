@@ -39,7 +39,7 @@
 
 .rowGroup .row.activeRow,
 .rowGroup .row.activeRow:hover {
-  background: #fff7ed;
+  background: #edf6ff;
 }
 
 .headerCell,
@@ -59,15 +59,77 @@
   color: #172033;
 }
 
+.centerCell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
 .expandedRow {
   border-top: 1px solid #dbeafe;
   padding: 16px;
-  background: #fff7ed;
+  background: #edf6ff;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.paginationText {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.paginationButton {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #172033;
+  padding: 0.55rem 0.9rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.paginationButton:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.paginationButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pageIndicator {
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 @media (max-width: 700px) {
   .grid {
     overflow-x: visible;
+    border: 0;
+    border-radius: 0;
   }
 
   .headerRow {
@@ -76,14 +138,25 @@
 
   .body {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+
+  .rowGroup {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    background: #ffffff;
   }
 
   .row {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
-    padding: 16px;
+    gap: 0.7rem;
+    padding: 1rem;
+    border-top: 0;
   }
 
   .cell {
@@ -93,14 +166,58 @@
   .cell::before {
     content: attr(data-label);
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 0.25rem;
     color: #64748b;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
   }
 
+  .contactColumn::before {
+    display: none;
+  }
+
+  .phoneColumn,
+  .companyColumn,
+  .categoryColumn,
+  .actionsColumn {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+  }
+
+  .phoneColumn::before,
+  .companyColumn::before,
+  .categoryColumn::before,
+  .actionsColumn::before {
+    margin-bottom: 0;
+  }
+
+  .centerCell {
+    text-align: left;
+  }
+
   .expandedRow {
-    padding: 16px;
+    padding: 0;
+    background: #edf6ff;
+  }
+
+  .pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .paginationControls {
+    justify-content: space-between;
+  }
+
+  .paginationButton {
+    flex: 1;
+  }
+
+  .pageIndicator {
+    text-align: center;
   }
 }

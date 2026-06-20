@@ -1,8 +1,24 @@
+.generatedAt {
+  margin: 0 0 24px;
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+.generatedAt span {
+  color: #172033;
+  font-weight: 700;
+}
+
 .statsGrid {
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
   margin-bottom: 32px;
+}
+
+.reportSections {
+  display: grid;
+  gap: 28px;
 }
 
 .reportSection {

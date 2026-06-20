@@ -17,6 +17,7 @@ model User {
   name      String
   email     String    @unique
   role      Role      @default(USER)
+  passwordHash String @default("")
   contacts  Contact[]
 
   createdAt DateTime  @default(now())

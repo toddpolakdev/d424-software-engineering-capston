@@ -1,4 +1,3 @@
-import Link from "next/link";
 import styles from "./PageShell.module.css";
 
 type PageShellProps = {
@@ -19,10 +18,6 @@ export function PageShell({
   return (
     <main className={styles.page}>
       <section className={styles.card}>
-        <Link className={styles.backLink} href="/">
-          ← Back to Home
-        </Link>
-
         <header className={styles.header}>
           <div>
             {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}

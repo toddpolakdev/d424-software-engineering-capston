@@ -23,7 +23,7 @@ import { ContactViewModel } from "@/lib/contact-mappers";
 import { useRouter } from "next/navigation";
 import { createContact, updateContact, deleteContact } from "./actions";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
-import styles from "./contacts.module.css";
+import styles from "./Contacts.module.css";
 
 type Contact = ContactViewModel;
 
@@ -41,9 +41,13 @@ function getBadgeVariant(category: ContactCategory) {
 
 type ContactsClientProps = {
   initialContacts: Contact[];
+  isAdmin: boolean;
 };
 
-export function ContactsClient({ initialContacts }: ContactsClientProps) {
+export function ContactsClient({
+  initialContacts,
+  isAdmin,
+}: ContactsClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [contacts, setContacts] = useState<Contact[]>(initialContacts);
@@ -218,14 +222,15 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
 
             {/* {editingContactId === contact.id ? "Close" : "Edit"} */}
           </Button>
-
-          <Button
-            variant="danger"
-            onClick={() => handleDeleteContact(contact)}
-            disabled={isPending}
-          >
-            <FiTrash2 aria-hidden="true" />
-          </Button>
+          {isAdmin ? (
+            <Button
+              variant="danger"
+              onClick={() => handleDeleteContact(contact)}
+              disabled={isPending}
+            >
+              <FiTrash2 aria-hidden="true" />
+            </Button>
+          ) : null}
         </div>
       ),
     },
@@ -239,6 +244,7 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
             onSubmit={handleSaveContact}
             onCancel={closeEditForm}
             isSubmitting={isPending}
+            compact
           />
         </div>
       ) : undefined,
@@ -299,11 +305,19 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
       />
 
       <p className={styles.resultCount}>
-        Showing {filteredContacts.length} of {contacts.length} contacts
+        {searchTerm.trim()
+          ? `${filteredContacts.length} matching contact${
+              filteredContacts.length === 1 ? "" : "s"
+            } out of ${contacts.length} total`
+          : `${contacts.length} total contact${contacts.length === 1 ? "" : "s"}`}
       </p>
 
       {contactRows.length > 0 ? (
-        <DataGrid columns={contactColumns} rows={contactRows} />
+        <DataGrid
+          columns={contactColumns}
+          rows={contactRows}
+          resetPageKey={searchTerm}
+        />
       ) : (
         <EmptyState
           title="No contacts found"

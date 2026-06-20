@@ -1,0 +1,210 @@
+.page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  background: #0f0f11;
+  color: #f8fafc;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 0.75rem 0.45rem;
+  background: #111214;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sideLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.25rem;
+  border-radius: 0.875rem;
+  color: #e5e7eb;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.sideLink:hover,
+.activeSideLink {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.workspace {
+  min-width: 0;
+  background:
+    radial-gradient(
+      circle at 25% 8%,
+      rgba(124, 58, 237, 0.32),
+      transparent 25rem
+    ),
+    radial-gradient(
+      circle at 75% 15%,
+      rgba(236, 72, 153, 0.18),
+      transparent 24rem
+    ),
+    linear-gradient(180deg, #151316 0%, #111214 42%, #0f0f11 100%);
+}
+
+.topbar {
+  height: 4.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.75rem;
+  background: rgba(12, 12, 14, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.appStrip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.appIcon {
+  width: 2.55rem;
+  height: 2.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 900;
+  box-shadow: 0 0.65rem 1.5rem rgba(0, 0, 0, 0.24);
+}
+
+.crmIcon {
+  background: linear-gradient(135deg, #1d4ed8, #0f172a);
+}
+
+.contactsIcon {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.reportsIcon {
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+.adminIcon {
+  background: linear-gradient(135deg, #111827, #334155);
+}
+
+.loginLink {
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.28);
+  color: #dbeafe;
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.userMenu {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.userBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  line-height: 1.1;
+}
+
+.userText strong {
+  font-size: 0.85rem;
+}
+
+.userText span {
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.content {
+  max-width: 86rem;
+  margin: 0 auto;
+  padding: 2rem 1.75rem 4rem;
+}
+
+@media (max-width: 700px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.6rem;
+  }
+
+  .sideLink {
+    min-width: 4.25rem;
+  }
+
+  .topbar {
+    height: auto;
+    align-items: flex-start;
+    padding: 1rem;
+  }
+
+  .appStrip {
+    flex-wrap: wrap;
+  }
+
+  .content {
+    padding: 1rem 1rem 3rem;
+  }
+
+  .userMenu {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .userBadge {
+    min-width: 0;
+  }
+
+  .userText strong,
+  .userText span {
+    max-width: 10rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
