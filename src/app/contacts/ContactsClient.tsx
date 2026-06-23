@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   FiBriefcase,
+  FiChevronDown,
+  FiChevronUp,
   FiEdit2,
   FiMail,
   FiPhone,
@@ -23,6 +25,11 @@ import { ContactViewModel } from "@/lib/contact-mappers";
 import { useRouter } from "next/navigation";
 import { createContact, updateContact, deleteContact } from "./actions";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
+import {
+  filterContactsBySearch,
+  normalizeSearchTerm,
+} from "@/lib/search/contactSearch";
+import { HighlightedText } from "@/components/HighlightedText/HighlightedText";
 import styles from "./Contacts.module.css";
 
 type Contact = ContactViewModel;
@@ -41,12 +48,37 @@ function getBadgeVariant(category: ContactCategory) {
 
 type ContactsClientProps = {
   initialContacts: Contact[];
-  isAdmin: boolean;
+  canDeleteContacts: boolean;
 };
+
+function getContactInitialValues(contact: Contact): ContactFormValues {
+  return {
+    firstName: contact.firstName,
+    lastName: contact.lastName,
+    email: contact.email,
+    phone: contact.phone,
+    company: contact.company,
+    category: contact.category,
+    notes: contact.notes,
+  };
+}
+
+function notesMatchSearch(
+  notes: string | null | undefined,
+  searchTerm: string,
+) {
+  const normalizedSearchTerm = normalizeSearchTerm(searchTerm);
+
+  if (!notes || !normalizedSearchTerm) {
+    return false;
+  }
+
+  return notes.toLowerCase().includes(normalizedSearchTerm);
+}
 
 export function ContactsClient({
   initialContacts,
-  isAdmin,
+  canDeleteContacts,
 }: ContactsClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -56,6 +88,7 @@ export function ContactsClient({
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState("");
   const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
+  const [expandedNoteIds, setExpandedNoteIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!toastMessage) {
@@ -154,101 +187,127 @@ export function ContactsClient({
     });
   }
 
-  const filteredContacts = useMemo(() => {
-    const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+  function toggleContactNotes(contactId: string) {
+    setExpandedNoteIds((currentIds) =>
+      currentIds.includes(contactId)
+        ? currentIds.filter((id) => id !== contactId)
+        : [...currentIds, contactId],
+    );
+  }
 
-    if (!normalizedSearchTerm) {
-      return contacts;
-    }
+  const filteredContacts = filterContactsBySearch(contacts, searchTerm);
 
-    return contacts.filter((contact) => {
-      const searchableText = [
-        contact.name,
-        contact.email,
-        contact.phone,
-        contact.company,
-        contact.notes,
-        contact.category,
-      ]
-        .join(" ")
-        .toLowerCase();
+  const contactRows = filteredContacts.map((contact) => {
+    const contactName = `${contact.firstName} ${contact.lastName}`.trim();
+    const hasNotes = Boolean(contact.notes?.trim());
+    const notesMatch = notesMatchSearch(contact.notes, searchTerm);
+    const notesAreExpanded = expandedNoteIds.includes(contact.id) || notesMatch;
 
-      return searchableText.includes(normalizedSearchTerm);
-    });
-  }, [contacts, searchTerm]);
+    return {
+      id: contact.id,
+      values: {
+        contact: (
+          <div className={styles.contactCell}>
+            <Avatar name={contactName} color={contact.avatarColor} />
 
-  const contactRows = filteredContacts.map((contact) => ({
-    id: contact.id,
-    values: {
-      contact: (
-        <div className={styles.contactCell}>
-          <Avatar name={contact.name} color={contact.avatarColor} />
+            <div className={styles.contactDetails}>
+              <p className={styles.contactName}>
+                <HighlightedText text={contactName} searchTerm={searchTerm} />
+              </p>
 
-          <div>
-            <p className={styles.contactName}>{contact.name}</p>
+              <p className={styles.iconText}>
+                <FiMail aria-hidden="true" />
+                <HighlightedText text={contact.email} searchTerm={searchTerm} />
+              </p>
 
-            <p className={styles.iconText}>
-              <FiMail aria-hidden="true" />
-              {contact.email}
-            </p>
+              {hasNotes ? (
+                <div className={styles.notesWrap}>
+                  <button
+                    type="button"
+                    className={styles.notesToggle}
+                    onClick={() => toggleContactNotes(contact.id)}
+                    aria-expanded={notesAreExpanded}
+                  >
+                    {notesAreExpanded ? (
+                      <FiChevronUp aria-hidden="true" />
+                    ) : (
+                      <FiChevronDown aria-hidden="true" />
+                    )}
+
+                    {notesAreExpanded ? "Hide notes" : "Show notes"}
+                  </button>
+
+                  <div
+                    className={`${styles.contactNotes} ${
+                      notesAreExpanded ? styles.contactNotesExpanded : ""
+                    }`}
+                  >
+                    <span className={styles.notesLabel}>Notes:</span>{" "}
+                    <HighlightedText
+                      text={contact.notes ?? ""}
+                      searchTerm={searchTerm}
+                    />
+                  </div>
+                </div>
+              ) : null}
+            </div>
           </div>
-        </div>
-      ),
-      phone: (
-        <p className={styles.iconText}>
-          <FiPhone aria-hidden="true" />
-          {contact.phone}
-        </p>
-      ),
-      company: (
-        <p className={styles.iconText}>
-          <FiBriefcase aria-hidden="true" />
-          {contact.company}
-        </p>
-      ),
-      category: (
-        <Badge variant={getBadgeVariant(contact.category)}>
-          {contact.category}
-        </Badge>
-      ),
-      actions: (
-        <div className={styles.actionsCell}>
-          <Button
-            variant="secondary"
-            onClick={() => handleEditContact(contact.id)}
-            disabled={isPending}
-          >
-            <FiEdit2 aria-hidden="true" />
-
-            {/* {editingContactId === contact.id ? "Close" : "Edit"} */}
-          </Button>
-          {isAdmin ? (
+        ),
+        phone: (
+          <p className={styles.iconText}>
+            <FiPhone aria-hidden="true" />
+            <HighlightedText text={contact.phone} searchTerm={searchTerm} />
+          </p>
+        ),
+        company: (
+          <p className={styles.iconText}>
+            <FiBriefcase aria-hidden="true" />
+            <HighlightedText text={contact.company} searchTerm={searchTerm} />
+          </p>
+        ),
+        category: (
+          <Badge variant={getBadgeVariant(contact.category)}>
+            <HighlightedText text={contact.category} searchTerm={searchTerm} />
+          </Badge>
+        ),
+        actions: (
+          <div className={styles.actionsCell}>
             <Button
-              variant="danger"
-              onClick={() => handleDeleteContact(contact)}
+              variant="secondary"
+              onClick={() => handleEditContact(contact.id)}
               disabled={isPending}
             >
-              <FiTrash2 aria-hidden="true" />
+              <FiEdit2 aria-hidden="true" />
             </Button>
-          ) : null}
-        </div>
-      ),
-    },
-    expandedContent:
-      editingContactId === contact.id ? (
-        <div className={styles.inlineEditForm}>
-          <ContactForm
-            key={contact.id}
-            initialValues={contact}
-            submitLabel={isPending ? "Updating..." : "Update Contact"}
-            onSubmit={handleSaveContact}
-            onCancel={closeEditForm}
-            isSubmitting={isPending}
-            compact
-          />
-        </div>
-      ) : undefined,
-  }));
+
+            {canDeleteContacts ? (
+              <Button
+                variant="danger"
+                onClick={() => handleDeleteContact(contact)}
+                disabled={isPending}
+              >
+                <FiTrash2 aria-hidden="true" />
+              </Button>
+            ) : null}
+          </div>
+        ),
+      },
+      expandedContent:
+        editingContactId === contact.id ? (
+          <div className={styles.inlineEditForm}>
+            <ContactForm
+              key={contact.id}
+              initialValues={getContactInitialValues(contact)}
+              submitLabel={isPending ? "Updating..." : "Update Contact"}
+              onSubmit={handleSaveContact}
+              onCancel={closeEditForm}
+              isSubmitting={isPending}
+              compact
+            />
+          </div>
+        ) : undefined,
+    };
+  });
 
   return (
     <>
@@ -272,7 +331,7 @@ export function ContactsClient({
         title="Delete contact?"
         message={
           contactToDelete
-            ? `This will permanently delete ${contactToDelete.name}. This action cannot be undone.`
+            ? `This will permanently delete ${contactToDelete.firstName + " " + contactToDelete.lastName}. This action cannot be undone.`
             : ""
         }
         confirmLabel={isPending ? "Deleting..." : "Delete"}

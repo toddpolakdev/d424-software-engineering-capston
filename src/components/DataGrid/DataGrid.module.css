@@ -1,8 +1,9 @@
 .grid {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--app-border);
   border-radius: 14px;
+  background: var(--app-surface);
 }
 
 .headerRow,
@@ -17,29 +18,29 @@
 }
 
 .headerRow {
-  background: #f8fafc;
+  background: var(--app-surface-muted);
 }
 
 .row {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--app-border);
   transition: background-color 160ms ease;
 }
 
 .rowGroup:nth-child(odd) .row {
-  background: #ffffff;
+  background: var(--app-surface);
 }
 
 .rowGroup:nth-child(even) .row {
-  background: #f8fafc;
+  background: var(--app-surface-soft);
 }
 
 .rowGroup .row:hover {
-  background: #eaf2ff;
+  background: var(--app-primary-soft);
 }
 
 .rowGroup .row.activeRow,
 .rowGroup .row.activeRow:hover {
-  background: #edf6ff;
+  background: var(--app-surface-muted);
 }
 
 .headerCell,
@@ -49,14 +50,14 @@
 }
 
 .headerCell {
-  color: #475569;
+  color: var(--app-muted);
   font-size: 0.875rem;
   font-weight: 700;
   text-transform: uppercase;
 }
 
 .cell {
-  color: #172033;
+  color: var(--app-text);
 }
 
 .centerCell {
@@ -67,9 +68,9 @@
 }
 
 .expandedRow {
-  border-top: 1px solid #dbeafe;
+  border-top: 1px solid var(--app-border);
   padding: 16px;
-  background: #edf6ff;
+  background: var(--app-surface-muted);
 }
 
 .pagination {
@@ -82,7 +83,7 @@
 
 .paginationText {
   margin: 0;
-  color: #64748b;
+  color: var(--app-muted);
   font-size: 0.9rem;
 }
 
@@ -93,10 +94,10 @@
 }
 
 .paginationButton {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--app-border-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: #172033;
+  background: var(--app-surface);
+  color: var(--app-text);
   padding: 0.55rem 0.9rem;
   font: inherit;
   font-size: 0.9rem;
@@ -109,9 +110,9 @@
 }
 
 .paginationButton:hover:not(:disabled) {
-  border-color: #2563eb;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 
 .paginationButton:disabled {
@@ -120,7 +121,7 @@
 }
 
 .pageIndicator {
-  color: #475569;
+  color: var(--app-muted);
   font-size: 0.9rem;
   font-weight: 700;
 }
@@ -130,6 +131,7 @@
     overflow-x: visible;
     border: 0;
     border-radius: 0;
+    background: transparent;
   }
 
   .headerRow {
@@ -145,9 +147,9 @@
 
   .rowGroup {
     overflow: hidden;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--app-border);
     border-radius: 1rem;
-    background: #ffffff;
+    background: var(--app-surface);
   }
 
   .row {
@@ -167,7 +169,7 @@
     content: attr(data-label);
     display: block;
     margin-bottom: 0.25rem;
-    color: #64748b;
+    color: var(--app-muted);
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 0.04em;
@@ -201,7 +203,7 @@
 
   .expandedRow {
     padding: 0;
-    background: #edf6ff;
+    background: var(--app-surface-muted);
   }
 
   .pagination {

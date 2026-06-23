@@ -2,8 +2,8 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
-  background: #0f0f11;
-  color: #f8fafc;
+  background: var(--app-bg);
+  color: var(--app-text);
 }
 
 .sidebar {
@@ -11,8 +11,8 @@
   top: 0;
   height: 100vh;
   padding: 0.75rem 0.45rem;
-  background: #111214;
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--app-surface);
+  border-right: 1px solid var(--app-border);
 }
 
 .sideLink {
@@ -22,7 +22,7 @@
   gap: 0.35rem;
   padding: 0.75rem 0.25rem;
   border-radius: 0.875rem;
-  color: #e5e7eb;
+  color: var(--app-text-soft);
   font-size: 0.72rem;
   font-weight: 700;
   text-align: center;
@@ -31,7 +31,8 @@
 
 .sideLink:hover,
 .activeSideLink {
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--app-surface-muted);
+  color: var(--app-text);
 }
 
 .workspace {
@@ -39,15 +40,20 @@
   background:
     radial-gradient(
       circle at 25% 8%,
-      rgba(124, 58, 237, 0.32),
+      color-mix(in srgb, var(--app-primary) 14%, transparent),
       transparent 25rem
     ),
     radial-gradient(
       circle at 75% 15%,
-      rgba(236, 72, 153, 0.18),
+      color-mix(in srgb, var(--app-danger) 9%, transparent),
       transparent 24rem
     ),
-    linear-gradient(180deg, #151316 0%, #111214 42%, #0f0f11 100%);
+    linear-gradient(
+      180deg,
+      var(--app-bg-soft) 0%,
+      var(--app-bg) 42%,
+      var(--app-bg) 100%
+    );
 }
 
 .topbar {
@@ -57,8 +63,8 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0 1.75rem;
-  background: rgba(12, 12, 14, 0.88);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
 }
 
 .appStrip {
@@ -99,8 +105,8 @@
 .loginLink {
   padding: 0.55rem 0.85rem;
   border-radius: 999px;
-  background: rgba(37, 99, 235, 0.28);
-  color: #dbeafe;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
   font-size: 0.875rem;
   font-weight: 800;
   text-decoration: none;
@@ -117,9 +123,10 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  border: 1px solid var(--app-border);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #f8fafc;
+  background: var(--app-surface-soft);
+  color: var(--app-text);
 }
 
 .avatar {
@@ -147,7 +154,7 @@
 }
 
 .userText span {
-  color: #cbd5e1;
+  color: var(--app-muted);
   font-size: 0.72rem;
   font-weight: 800;
 }

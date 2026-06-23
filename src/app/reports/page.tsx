@@ -5,9 +5,10 @@ import { PageShell } from "@/components/PageShell/PageShell";
 import { StatCard } from "@/components/StatCard/StatCard";
 import { DashboardShell } from "@/components/DashboardShell/DashboardShell";
 import { requireUser } from "@/lib/auth-guards";
+import { ContactSummaryReport } from "@/lib/reports/ContactSummaryReport";
+import { CompanyReport } from "@/lib/reports/CompanyReport";
+import { generateContactReportSummary } from "@/lib/reports/contactReportHelpers";
 import styles from "./Reports.module.css";
-
-const reportTitle = "Contact Summary Report";
 
 const reportColumns = [
   { key: "label", label: "Report Item" },
@@ -24,8 +25,8 @@ function formatDateTime(date: Date) {
 
 export default async function ReportsPage() {
   const user = await requireUser();
+
   const generatedAt = new Date();
-  const formattedGeneratedAt = formatDateTime(generatedAt);
 
   const contacts = await prisma.contact.findMany({
     orderBy: {
@@ -36,6 +37,7 @@ export default async function ReportsPage() {
       firstName: true,
       lastName: true,
       company: true,
+      category: true,
       createdAt: true,
       owner: {
         select: {
@@ -46,77 +48,22 @@ export default async function ReportsPage() {
     },
   });
 
-  const totalContacts = contacts.length;
+  const report = generateContactReportSummary(contacts);
   const recentlyAddedContacts = contacts.slice(0, 5);
 
-  const companyGroups = contacts.reduce<Record<string, number>>(
-    (groups, contact) => {
-      const companyName = contact.company || "No company listed";
-
-      groups[companyName] = (groups[companyName] || 0) + 1;
-
-      return groups;
-    },
-    {},
+  const summaryReport = new ContactSummaryReport(
+    contacts,
+    report.recentlyAddedContacts,
+    generatedAt,
   );
 
-  const ownerGroups = contacts.reduce<Record<string, number>>(
-    (groups, contact) => {
-      const ownerName =
-        contact.owner?.name || contact.owner?.email || "No owner assigned";
+  const companyReport = new CompanyReport(contacts, generatedAt);
 
-      groups[ownerName] = (groups[ownerName] || 0) + 1;
+  const reportTitle = summaryReport.getTitle();
+  const formattedGeneratedAt = summaryReport.getFormattedGeneratedAt();
 
-      return groups;
-    },
-    {},
-  );
-
-  const companyCount = Object.keys(companyGroups).length;
-  const ownerCount = Object.keys(ownerGroups).length;
-
-  const reportRows = [
-    {
-      id: "total-contacts",
-      values: {
-        label: "Total Contacts",
-        value: String(totalContacts),
-        updatedAt: formattedGeneratedAt,
-      },
-    },
-    {
-      id: "recently-added",
-      values: {
-        label: "Recently Added Contacts",
-        value: String(recentlyAddedContacts.length),
-        updatedAt: formattedGeneratedAt,
-      },
-    },
-    {
-      id: "companies-represented",
-      values: {
-        label: "Companies Represented",
-        value: String(companyCount),
-        updatedAt: formattedGeneratedAt,
-      },
-    },
-    {
-      id: "owners-represented",
-      values: {
-        label: "Owners Represented",
-        value: String(ownerCount),
-        updatedAt: formattedGeneratedAt,
-      },
-    },
-    {
-      id: "report-generated",
-      values: {
-        label: "Report Generated",
-        value: reportTitle,
-        updatedAt: formattedGeneratedAt,
-      },
-    },
-  ];
+  const reportRows = summaryReport.generateRows();
+  const companyRows = companyReport.generateRows();
 
   const recentRows = recentlyAddedContacts.map((contact) => ({
     id: contact.id,
@@ -127,27 +74,23 @@ export default async function ReportsPage() {
     },
   }));
 
-  const companyRows = Object.entries(companyGroups)
-    .sort(([companyA], [companyB]) => companyA.localeCompare(companyB))
-    .map(([company, count]) => ({
-      id: company,
-      values: {
-        label: company,
-        value: `${count} contact${count === 1 ? "" : "s"}`,
-        updatedAt: formattedGeneratedAt,
-      },
-    }));
+  const categoryRows = report.contactsByCategory.map((row) => ({
+    id: row.label,
+    values: {
+      label: row.label,
+      value: `${row.count} contact${row.count === 1 ? "" : "s"}`,
+      updatedAt: formattedGeneratedAt,
+    },
+  }));
 
-  const ownerRows = Object.entries(ownerGroups)
-    .sort(([ownerA], [ownerB]) => ownerA.localeCompare(ownerB))
-    .map(([owner, count]) => ({
-      id: owner,
-      values: {
-        label: owner,
-        value: `${count} contact${count === 1 ? "" : "s"}`,
-        updatedAt: formattedGeneratedAt,
-      },
-    }));
+  const ownerRows = report.contactsByOwner.map((row) => ({
+    id: row.label,
+    values: {
+      label: row.label,
+      value: `${row.count} contact${row.count === 1 ? "" : "s"}`,
+      updatedAt: formattedGeneratedAt,
+    },
+  }));
 
   return (
     <DashboardShell activePage="reports" user={user}>
@@ -163,7 +106,7 @@ export default async function ReportsPage() {
         <div className={styles.statsGrid}>
           <StatCard
             title="Total Contacts"
-            value={String(totalContacts)}
+            value={String(report.totalContacts)}
             description="Contacts currently available in the system."
             icon={<FiUsers aria-hidden="true" />}
             variant="blue"
@@ -171,15 +114,15 @@ export default async function ReportsPage() {
 
           <StatCard
             title="Recent Activity"
-            value={String(recentlyAddedContacts.length)}
-            description="Most recently added contact records."
+            value={String(report.recentlyAddedContacts)}
+            description="Contacts added within the last seven days."
             icon={<FiClock aria-hidden="true" />}
             variant="purple"
           />
 
           <StatCard
             title="Companies"
-            value={String(companyCount)}
+            value={String(summaryReport.getCompanyCount())}
             description="Unique companies represented by contact records."
             icon={<FiBriefcase aria-hidden="true" />}
             variant="pink"
@@ -187,7 +130,7 @@ export default async function ReportsPage() {
 
           <StatCard
             title="Owners"
-            value={String(ownerCount)}
+            value={String(summaryReport.getOwnerCount())}
             description="Users assigned as contact owners."
             icon={<FiPieChart aria-hidden="true" />}
             variant="green"
@@ -208,6 +151,11 @@ export default async function ReportsPage() {
           <section className={styles.reportSection}>
             <h2 className={styles.sectionTitle}>Contacts Grouped by Company</h2>
             <DataGrid columns={reportColumns} rows={companyRows} />
+          </section>
+
+          <section className={styles.reportSection}>
+            <h2 className={styles.sectionTitle}>Contacts Grouped by Type</h2>
+            <DataGrid columns={reportColumns} rows={categoryRows} />
           </section>
 
           <section className={styles.reportSection}>

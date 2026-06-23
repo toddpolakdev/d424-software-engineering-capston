@@ -1,11 +1,11 @@
 .generatedAt {
   margin: 0 0 24px;
-  color: #64748b;
+  color: var(--app-muted);
   font-size: 0.95rem;
 }
 
 .generatedAt span {
-  color: #172033;
+  color: var(--app-text);
   font-weight: 700;
 }
 
@@ -27,6 +27,6 @@
 
 .sectionTitle {
   margin: 0 0 16px;
-  color: #172033;
+  color: var(--app-text);
   font-size: 1.4rem;
 }

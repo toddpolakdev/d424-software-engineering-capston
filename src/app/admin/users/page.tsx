@@ -1,9 +1,27 @@
+import { FiShield, FiUsers } from "react-icons/fi";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guards";
-import { LogoutButton } from "@/components/LogoutButton/LogoutButton";
+import { DashboardShell } from "@/components/DashboardShell/DashboardShell";
+import { PageShell } from "@/components/PageShell/PageShell";
+import { DataGrid } from "@/components/DataGrid/DataGrid";
+import { StatCard } from "@/components/StatCard/StatCard";
+import styles from "./Users.module.css";
+
+const userColumns = [
+  { key: "name", label: "Name" },
+  { key: "email", label: "Email" },
+  { key: "role", label: "Role" },
+  { key: "createdAt", label: "Created" },
+];
+
+function formatDate(date: Date) {
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+  }).format(date);
+}
 
 export default async function AdminUsersPage() {
-  await requireAdmin();
+  const user = await requireAdmin();
 
   const users = await prisma.user.findMany({
     orderBy: {
@@ -18,68 +36,67 @@ export default async function AdminUsersPage() {
     },
   });
 
+  const adminCount = users.filter((appUser) => appUser.role === "ADMIN").length;
+  const standardUserCount = users.filter(
+    (appUser) => appUser.role === "USER",
+  ).length;
+
+  const userRows = users.map((appUser) => ({
+    id: appUser.id,
+    values: {
+      name: appUser.name || "No name listed",
+      email: appUser.email,
+      role: (
+        <span
+          className={`${styles.roleBadge} ${
+            appUser.role === "ADMIN" ? styles.adminRole : styles.userRole
+          }`}
+        >
+          {appUser.role}
+        </span>
+      ),
+      createdAt: formatDate(appUser.createdAt),
+    },
+  }));
+
   return (
-    <main style={{ padding: "2rem" }}>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          gap: "1rem",
-        }}
+    <DashboardShell activePage="admin" user={user}>
+      <PageShell
+        eyebrow="Admin"
+        title="User Management"
+        description="Review application users and verify role-based access for admin and standard user accounts."
       >
-        <div>
-          <p style={{ margin: 0, color: "#64748b", fontWeight: 700 }}>Admin</p>
-          <h1 style={{ marginTop: "0.25rem" }}>User Management</h1>
+        <div className={styles.statsGrid}>
+          <StatCard
+            title="Total Users"
+            value={String(users.length)}
+            description="User accounts currently stored in the system."
+            icon={<FiUsers aria-hidden="true" />}
+            variant="blue"
+          />
+
+          <StatCard
+            title="Admins"
+            value={String(adminCount)}
+            description="Users with administrative permissions."
+            icon={<FiShield aria-hidden="true" />}
+            variant="purple"
+          />
+
+          <StatCard
+            title="Standard Users"
+            value={String(standardUserCount)}
+            description="Users with standard CRM access."
+            icon={<FiUsers aria-hidden="true" />}
+            variant="green"
+          />
         </div>
 
-        <LogoutButton />
-      </div>
-
-      <div
-        style={{
-          marginTop: "1.5rem",
-          overflowX: "auto",
-          border: "1px solid #e2e8f0",
-          borderRadius: "14px",
-        }}
-      >
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead style={{ background: "#f8fafc" }}>
-            <tr>
-              <th style={headerStyle}>Name</th>
-              <th style={headerStyle}>Email</th>
-              <th style={headerStyle}>Role</th>
-              <th style={headerStyle}>Created</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {users.map((user) => (
-              <tr key={user.id}>
-                <td style={cellStyle}>{user.name}</td>
-                <td style={cellStyle}>{user.email}</td>
-                <td style={cellStyle}>{user.role}</td>
-                <td style={cellStyle}>
-                  {user.createdAt.toLocaleDateString("en-US")}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </main>
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Application Users</h2>
+          <DataGrid columns={userColumns} rows={userRows} />
+        </section>
+      </PageShell>
+    </DashboardShell>
   );
 }
-
-const headerStyle = {
-  padding: "0.875rem",
-  color: "#475569",
-  fontSize: "0.875rem",
-  textAlign: "left" as const,
-  textTransform: "uppercase" as const,
-};
-
-const cellStyle = {
-  padding: "0.875rem",
-  borderTop: "1px solid #e2e8f0",
-};

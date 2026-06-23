@@ -5,6 +5,7 @@
 .label {
   display: block;
   margin-bottom: 8px;
+  color: var(--app-text);
   font-weight: 700;
 }
 
@@ -12,12 +13,18 @@
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--app-border-strong);
   border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
   font: inherit;
 }
 
+.input::placeholder {
+  color: var(--app-muted);
+}
+
 .input:focus {
-  border-color: #2454c6;
-  outline: 3px solid rgba(36, 84, 198, 0.15);
+  border-color: var(--app-primary);
+  outline: 3px solid color-mix(in srgb, var(--app-primary) 22%, transparent);
 }

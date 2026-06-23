@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BarChart3, ContactRound, HomeIcon, Users } from "lucide-react";
 import { LogoutButton } from "@/components/LogoutButton/LogoutButton";
+import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
 import styles from "./DashboardShell.module.css";
 
 type DashboardShellUser = {
@@ -97,7 +98,7 @@ export function DashboardShell({
                   </span>
                 </div>
               </div>
-
+              <ThemeToggle />
               <LogoutButton />
             </div>
           ) : (

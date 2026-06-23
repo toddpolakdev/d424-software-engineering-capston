@@ -1,13 +1,18 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/Button/Button";
 import { FormField } from "@/components/FormField/FormField";
 import { SelectField } from "@/components/SelectField/SelectField";
+import {
+  validateContact,
+  formatPhoneNumber,
+} from "@/lib/validation/contactValidation";
 import styles from "./ContactForm.module.css";
 
 export type ContactCategory = "Client" | "Lead" | "Vendor" | "Partner";
 
 export type ContactFormValues = {
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   company: string;
@@ -34,41 +39,14 @@ const categoryOptions = [
 ];
 
 const defaultValues: ContactFormValues = {
-  name: "",
+  firstName: "",
+  lastName: "",
   email: "",
   phone: "",
   company: "",
   category: "Client",
   notes: "",
 };
-
-function validateContact(values: ContactFormValues) {
-  const errors: ContactFormErrors = {};
-
-  if (!values.name.trim()) {
-    errors.name = "Name is required.";
-  }
-
-  if (!values.email.trim()) {
-    errors.email = "Email is required.";
-  } else if (!values.email.includes("@")) {
-    errors.email = "Enter a valid email address.";
-  }
-
-  if (!values.phone.trim()) {
-    errors.phone = "Phone number is required.";
-  }
-
-  if (!values.company.trim()) {
-    errors.company = "Company is required.";
-  }
-
-  if (!values.category) {
-    errors.category = "Contact type is required.";
-  }
-
-  return errors;
-}
 
 export function ContactForm({
   initialValues,
@@ -95,21 +73,22 @@ export function ContactForm({
     }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const validationErrors = validateContact(values);
-    setErrors(validationErrors);
+    const validationResult = validateContact(values);
+    setErrors(validationResult.errors);
 
-    if (Object.keys(validationErrors).length > 0) {
+    if (!validationResult.isValid) {
       return;
     }
 
     onSubmit({
-      name: values.name.trim(),
-      email: values.email.trim(),
-      phone: values.phone.trim(),
-      company: values.company.trim(),
+      firstName: validationResult.values.firstName,
+      lastName: validationResult.values.lastName,
+      email: validationResult.values.email,
+      phone: validationResult.values.phone,
+      company: validationResult.values.company,
       category: values.category,
       notes: values.notes.trim(),
     });
@@ -124,13 +103,23 @@ export function ContactForm({
     >
       <div className={styles.grid}>
         <FormField
-          id="name"
-          label="Name"
-          value={values.name}
-          placeholder="Jordan Smith"
+          id="firstName"
+          label="First Name"
+          value={values.firstName}
+          placeholder="Jordan"
           required
-          error={errors.name}
-          onChange={(value) => updateField("name", value)}
+          error={errors.firstName}
+          onChange={(value) => updateField("firstName", value)}
+        />
+
+        <FormField
+          id="lastName"
+          label="Last Name"
+          value={values.lastName}
+          placeholder="Smith"
+          required
+          error={errors.lastName}
+          onChange={(value) => updateField("lastName", value)}
         />
 
         <FormField
@@ -143,17 +132,18 @@ export function ContactForm({
           error={errors.email}
           onChange={(value) => updateField("email", value)}
         />
-
-        <FormField
-          id="phone"
-          label="Phone"
-          type="tel"
-          value={values.phone}
-          placeholder="(614) 555-0142"
-          required
-          error={errors.phone}
-          onChange={(value) => updateField("phone", value)}
-        />
+        <div className={styles.phoneField}>
+          <FormField
+            id="phone"
+            label="Phone"
+            type="tel"
+            value={values.phone}
+            placeholder="(614) 555-0142"
+            required
+            error={errors.phone}
+            onChange={(value) => updateField("phone", formatPhoneNumber(value))}
+          />
+        </div>
 
         <FormField
           id="company"

@@ -1,27 +1,32 @@
 .form {
   margin-bottom: 28px;
   padding: 24px;
-  border: 1px solid #dde5f0;
+  border: 1px solid var(--app-border);
   border-radius: 16px;
-  background: #f8fafc;
+  background: var(--app-surface-soft);
 }
 
 .grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  align-items: start;
 }
 
 .grid > * {
-  flex: 1 1 240px;
+  min-width: 0;
 }
 
 .fullWidth {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
 }
 
 .categoryField {
-  flex: 0 1 12rem;
+  max-width: 12rem;
+}
+
+.phoneField {
+  max-width: 14rem;
 }
 
 .actions {
@@ -40,16 +45,12 @@
   gap: 0.85rem;
 }
 
-.compact .grid > * {
-  flex: 1 1 11rem;
-}
-
-.compact .fullWidth {
-  flex-basis: 100%;
-}
-
 .compact .categoryField {
-  flex: 0 1 10rem;
+  max-width: 10rem;
+}
+
+.compact .phoneField {
+  max-width: 12rem;
 }
 
 .compact .actions {
@@ -65,21 +66,30 @@
   font-size: 0.95rem;
 }
 
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .categoryField,
+  .compact .categoryField {
+    max-width: none;
+  }
+}
+
 @media (max-width: 700px) {
   .form {
     padding: 1rem;
   }
 
   .grid {
+    grid-template-columns: 1fr;
     gap: 0.9rem;
   }
 
-  .grid > * {
-    flex-basis: 100%;
-  }
-
-  .categoryField {
-    flex: 0 1 10rem;
+  .phoneField,
+  .compact .phoneField {
+    max-width: none;
   }
 
   .actions {

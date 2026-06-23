@@ -14,39 +14,41 @@
   transition:
     background 0.2s ease,
     color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .button:focus {
-  outline: 3px solid rgba(36, 84, 198, 0.2);
+  outline: 3px solid color-mix(in srgb, var(--app-primary) 24%, transparent);
   outline-offset: 2px;
 }
 
 .primary {
-  background: #2454c6;
+  background: var(--app-primary);
   color: #ffffff;
 }
 
 .primary:hover {
-  background: #1d42a0;
+  box-shadow: var(--app-shadow);
+  transform: translateY(-1px);
 }
 
 .secondary {
-  background: #eef3ff;
-  color: #2454c6;
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
 }
 
 .secondary:hover {
-  background: #dbe7ff;
+  background: var(--app-surface-muted);
 }
 
 .danger {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--app-danger-soft);
+  color: var(--app-danger);
 }
 
 .danger:hover {
-  background: #fecaca;
+  background: color-mix(in srgb, var(--app-danger-soft) 78%, var(--app-danger));
 }
 
 .button:disabled {

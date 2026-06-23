@@ -5,39 +5,45 @@
 }
 
 .label {
-  color: #172033;
+  color: var(--app-text);
   font-weight: 700;
 }
 
 .required {
-  color: #b91c1c;
+  color: var(--app-danger);
 }
 
 .input {
   width: 100%;
   min-height: 44px;
   padding: 0 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--app-border-strong);
   border-radius: 10px;
+  background: var(--app-surface);
+  color: var(--app-text);
   font: inherit;
 }
 
+.input::placeholder {
+  color: var(--app-muted);
+}
+
 .input:focus {
-  border-color: #2454c6;
-  outline: 3px solid rgba(36, 84, 198, 0.15);
+  border-color: var(--app-primary);
+  outline: 3px solid color-mix(in srgb, var(--app-primary) 24%, transparent);
 }
 
 .inputError {
-  border-color: #b91c1c;
+  border-color: var(--app-danger);
 }
 
 .inputError:focus {
-  border-color: #b91c1c;
-  outline: 3px solid rgba(185, 28, 28, 0.15);
+  border-color: var(--app-danger);
+  outline: 3px solid color-mix(in srgb, var(--app-danger) 24%, transparent);
 }
 
 .error {
   margin: 0;
-  color: #b91c1c;
+  color: var(--app-danger);
   font-size: 0.9rem;
 }

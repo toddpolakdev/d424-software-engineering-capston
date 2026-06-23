@@ -15,7 +15,8 @@ type DatabaseContact = {
 
 export type ContactViewModel = {
   id: string;
-  name: string;
+  firstName: string;
+  lastName: string;
   email: string;
   phone: string;
   company: string;
@@ -45,7 +46,8 @@ export function mapContactToViewModel(
 ): ContactViewModel {
   return {
     id: contact.id,
-    name: `${contact.firstName} ${contact.lastName}`.trim(),
+    firstName: contact.firstName,
+    lastName: contact.lastName,
     email: contact.email,
     phone: contact.phone ?? "",
     company: contact.company ?? "",

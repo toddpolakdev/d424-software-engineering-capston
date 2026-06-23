@@ -1,0 +1,38 @@
+.statsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 32px;
+}
+
+.section {
+  margin-top: 8px;
+}
+
+.sectionTitle {
+  margin: 0 0 16px;
+  color: var(--app-text);
+  font-size: 1.4rem;
+}
+
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.5rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.adminRole {
+  background: var(--app-primary-soft);
+  color: var(--app-primary);
+}
+
+.userRole {
+  background: var(--app-surface-muted);
+  color: var(--app-text-soft);
+}
