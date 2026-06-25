@@ -75,6 +75,7 @@ export function DashboardShell({
 
       <section className={styles.workspace}>
         <header className={styles.topbar}>
+          {/*           
           <div className={styles.appStrip} aria-label="Application shortcuts">
             <span className={`${styles.appIcon} ${styles.crmIcon}`}>CRM</span>
             <span className={`${styles.appIcon} ${styles.contactsIcon}`}>
@@ -84,7 +85,7 @@ export function DashboardShell({
               Rp
             </span>
             <span className={`${styles.appIcon} ${styles.adminIcon}`}>Ad</span>
-          </div>
+          </div> */}
 
           {user ? (
             <div className={styles.userMenu}>

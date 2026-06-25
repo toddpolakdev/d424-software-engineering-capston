@@ -6,6 +6,22 @@ export async function getContacts() {
     orderBy: {
       createdAt: "desc",
     },
+    include: {
+      history: {
+        orderBy: {
+          createdAt: "desc",
+        },
+        take: 5,
+        include: {
+          changedBy: {
+            select: {
+              name: true,
+              email: true,
+            },
+          },
+        },
+      },
+    },
   });
 
   return contacts.map(mapContactToViewModel);

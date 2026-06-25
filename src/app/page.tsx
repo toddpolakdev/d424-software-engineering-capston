@@ -1,13 +1,15 @@
 import Link from "next/link";
 import {
   BarChart3,
+  ClipboardCheck,
   ContactRound,
   FileText,
   LayoutDashboard,
+  LoaderCircle,
   LockKeyhole,
+  MoonStar,
   Search,
   ShieldCheck,
-  Sparkles,
   Users,
 } from "lucide-react";
 import { auth } from "@/auth";
@@ -37,7 +39,7 @@ const adminQuickStart = {
   icon: ShieldCheck,
 };
 
-const suggestedCards = [
+const featureCards = [
   {
     title: "Protected Routes",
     description: "Contacts, reports, and admin pages require authentication.",
@@ -57,6 +59,30 @@ const suggestedCards = [
     title: "Capstone Reports",
     description: "Reports summarize contact data for business review.",
     icon: FileText,
+  },
+  {
+    title: "Search Contacts",
+    description:
+      "Filter records by name, company, email, phone, type, or notes.",
+    icon: Search,
+  },
+  {
+    title: "Smart Validation",
+    description:
+      "Contact forms validate required fields and format phone numbers.",
+    icon: ClipboardCheck,
+  },
+  {
+    title: "Light & Dark Mode",
+    description:
+      "Theme support updates the dashboard, forms, tables, and cards.",
+    icon: MoonStar,
+  },
+  {
+    title: "Loading Experience",
+    description:
+      "Route-specific loading screens provide a smoother dashboard feel.",
+    icon: LoaderCircle,
   },
 ];
 
@@ -95,7 +121,7 @@ export default async function Home() {
       <section className={styles.panel}>
         <div className={styles.panelHeader}>
           <h2>Quick start</h2>
-          <span>Phase 7 ready</span>
+          <span>Core actions</span>
         </div>
 
         <div className={styles.quickGrid}>
@@ -121,12 +147,12 @@ export default async function Home() {
 
       <section className={styles.panel}>
         <div className={styles.panelHeader}>
-          <h2>Suggested</h2>
-          <span>Project features</span>
+          <h2>Features</h2>
+          <span>Project capabilities</span>
         </div>
 
         <div className={styles.suggestedGrid}>
-          {suggestedCards.map((card) => {
+          {featureCards.map((card) => {
             const Icon = card.icon;
 
             return (
@@ -139,25 +165,6 @@ export default async function Home() {
               </article>
             );
           })}
-
-          <article className={styles.suggestedCard}>
-            <span className={styles.suggestedIcon}>
-              <Search size={20} />
-            </span>
-            <h3>Search Contacts</h3>
-            <p>Filter contact records by customer, company, email, or type.</p>
-          </article>
-
-          <article className={styles.suggestedCard}>
-            <span className={styles.suggestedIcon}>
-              <Sparkles size={20} />
-            </span>
-            <h3>Current Phase</h3>
-            <p>
-              Continue polishing validation, search highlighting, reports,
-              permissions, and theme support.
-            </p>
-          </article>
         </div>
       </section>
     </DashboardShell>

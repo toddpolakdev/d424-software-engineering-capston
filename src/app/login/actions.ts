@@ -8,12 +8,25 @@ export type LoginFormState = {
   message: string;
 };
 
+function getSafeCallbackUrl(callbackUrl: FormDataEntryValue | null) {
+  if (typeof callbackUrl !== "string") {
+    return "/";
+  }
+
+  if (!callbackUrl.startsWith("/") || callbackUrl.startsWith("//")) {
+    return "/";
+  }
+
+  return callbackUrl;
+}
+
 export async function loginAction(
   _previousState: LoginFormState,
   formData: FormData,
 ): Promise<LoginFormState> {
   const email = formData.get("email");
   const password = formData.get("password");
+  const callbackUrl = getSafeCallbackUrl(formData.get("callbackUrl"));
 
   if (typeof email !== "string" || typeof password !== "string") {
     return {
@@ -25,7 +38,7 @@ export async function loginAction(
     await signIn("credentials", {
       email,
       password,
-      redirectTo: "/",
+      redirectTo: callbackUrl,
     });
   } catch (error) {
     if (error instanceof AuthError) {

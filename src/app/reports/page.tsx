@@ -97,6 +97,8 @@ export default async function ReportsPage() {
       <PageShell
         eyebrow="Application Reports"
         title={reportTitle}
+        titleIcon={<FiPieChart aria-hidden="true" />}
+        titleIconVariant="reports"
         description="This report displays contact totals, recent activity, company coverage, owner coverage, and generated report timestamps."
       >
         <p className={styles.generatedAt}>

@@ -65,6 +65,8 @@ export default async function AdminUsersPage() {
         eyebrow="Admin"
         title="User Management"
         description="Review application users and verify role-based access for admin and standard user accounts."
+        titleIcon={<FiShield aria-hidden="true" />}
+        titleIconVariant="admin"
       >
         <div className={styles.statsGrid}>
           <StatCard

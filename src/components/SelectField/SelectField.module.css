@@ -5,7 +5,7 @@
 }
 
 .label {
-  color: #172033;
+  color: var(--app-text);
   font-weight: 700;
 }
 

@@ -4,6 +4,7 @@ import { DashboardShell } from "@/components/DashboardShell/DashboardShell";
 import { PageShell } from "@/components/PageShell/PageShell";
 import { requireUser } from "@/lib/auth-guards";
 import { canDeleteContacts } from "@/lib/permissions/rolePermissions";
+import { FiUsers } from "react-icons/fi";
 
 export default async function ContactsPage() {
   const user = await requireUser();
@@ -13,8 +14,11 @@ export default async function ContactsPage() {
   return (
     <DashboardShell activePage="contacts" user={user}>
       <PageShell
-        title="Contacts"
-        description="Manage contact records, search existing contacts, and maintain customer information."
+        eyebrow="Contacts"
+        title="Contact Management"
+        description="Create, search, edit, and manage customer contact records."
+        titleIcon={<FiUsers aria-hidden="true" />}
+        titleIconVariant="contacts"
       >
         <ContactsClient
           initialContacts={contacts}

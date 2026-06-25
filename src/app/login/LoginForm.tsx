@@ -9,7 +9,11 @@ const initialState: LoginFormState = {
   message: "",
 };
 
-export function LoginForm() {
+type LoginFormProps = {
+  callbackUrl: string;
+};
+
+export function LoginForm({ callbackUrl }: LoginFormProps) {
   const [state, formAction, isPending] = useActionState(
     loginAction,
     initialState,
@@ -17,6 +21,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className={styles.form}>
+      <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <label className={styles.field}>
         <span>Email</span>
         <input

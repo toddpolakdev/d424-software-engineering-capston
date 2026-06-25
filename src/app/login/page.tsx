@@ -4,11 +4,31 @@ import { auth } from "@/auth";
 import { LoginForm } from "./LoginForm";
 import styles from "./LoginPage.module.css";
 
-export default async function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{
+    callbackUrl?: string;
+  }>;
+};
+
+function getSafeCallbackUrl(callbackUrl?: string) {
+  if (!callbackUrl) {
+    return "/";
+  }
+
+  if (!callbackUrl.startsWith("/") || callbackUrl.startsWith("//")) {
+    return "/";
+  }
+
+  return callbackUrl;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const session = await auth();
+  const { callbackUrl } = await searchParams;
+  const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
 
   if (session?.user) {
-    redirect("/");
+    redirect(safeCallbackUrl);
   }
 
   return (
@@ -20,7 +40,7 @@ export default async function LoginPage() {
           Use one of the demo accounts to access the CRM dashboard.
         </p>
 
-        <LoginForm />
+        <LoginForm callbackUrl={safeCallbackUrl} />
       </section>
     </main>
   );

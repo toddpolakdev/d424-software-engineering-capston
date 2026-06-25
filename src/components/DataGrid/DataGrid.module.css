@@ -56,6 +56,39 @@
   text-transform: uppercase;
 }
 
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: 0.35rem;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  padding: 0;
+}
+
+.sortButton:hover {
+  color: var(--app-primary);
+}
+
+.sortButton:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--app-primary) 24%, transparent);
+  outline-offset: 3px;
+  border-radius: 0.35rem;
+}
+
+.sortIndicator {
+  color: var(--app-muted);
+  font-size: 0.8rem;
+}
+
 .cell {
   color: var(--app-text);
 }
@@ -221,5 +254,16 @@
 
   .pageIndicator {
     text-align: center;
+  }
+
+  .categoryColumn {
+    grid-template-columns: 5.25rem max-content;
+    justify-content: start;
+  }
+
+  .categoryColumn > * {
+    justify-self: start;
+    width: fit-content;
+    max-width: max-content;
   }
 }

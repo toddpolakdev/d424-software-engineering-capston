@@ -7,6 +7,12 @@ export const proxy = auth((request) => {
 
   if (!isLoggedIn) {
     const loginUrl = new URL("/login", request.nextUrl.origin);
+
+    loginUrl.searchParams.set(
+      "callbackUrl",
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    );
+
     return NextResponse.redirect(loginUrl);
   }
 

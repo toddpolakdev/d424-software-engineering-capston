@@ -3,10 +3,13 @@
 import { useMemo, useState, type ReactNode } from "react";
 import styles from "./DataGrid.module.css";
 
+export type SortDirection = "asc" | "desc";
+
 type DataGridColumn = {
   key: string;
   label: string;
   width?: string;
+  sortable?: boolean;
 };
 
 type DataGridRow = {
@@ -20,12 +23,18 @@ type DataGridProps = {
   rows: DataGridRow[];
   pageSize?: number;
   resetPageKey?: string | number;
+  sortKey?: string;
+  sortDirection?: SortDirection;
+  onSort?: (columnKey: string) => void;
 };
 
 type PagedDataGridProps = {
   columns: DataGridColumn[];
   rows: DataGridRow[];
   pageSize: number;
+  sortKey?: string;
+  sortDirection?: SortDirection;
+  onSort?: (columnKey: string) => void;
 };
 
 function getCellAlignmentClass(columnKey: string) {
@@ -58,11 +67,38 @@ function getColumnClass(columnKey: string) {
   return "";
 }
 
+function getAriaSortValue(
+  columnKey: string,
+  sortKey?: string,
+  sortDirection?: SortDirection,
+) {
+  if (columnKey !== sortKey) {
+    return "none";
+  }
+
+  return sortDirection === "desc" ? "descending" : "ascending";
+}
+
+function getSortIndicator(
+  columnKey: string,
+  sortKey?: string,
+  sortDirection?: SortDirection,
+) {
+  if (columnKey !== sortKey) {
+    return "↕";
+  }
+
+  return sortDirection === "desc" ? "↓" : "↑";
+}
+
 export function DataGrid({
   columns,
   rows,
   pageSize = 10,
   resetPageKey = "default",
+  sortKey,
+  sortDirection,
+  onSort,
 }: DataGridProps) {
   return (
     <PagedDataGrid
@@ -70,11 +106,21 @@ export function DataGrid({
       columns={columns}
       rows={rows}
       pageSize={pageSize}
+      sortKey={sortKey}
+      sortDirection={sortDirection}
+      onSort={onSort}
     />
   );
 }
 
-function PagedDataGrid({ columns, rows, pageSize }: PagedDataGridProps) {
+function PagedDataGrid({
+  columns,
+  rows,
+  pageSize,
+  sortKey,
+  sortDirection,
+  onSort,
+}: PagedDataGridProps) {
   const [page, setPage] = useState(1);
 
   const gridTemplateColumns = columns
@@ -111,15 +157,39 @@ function PagedDataGrid({ columns, rows, pageSize }: PagedDataGridProps) {
           role="row"
           style={{ gridTemplateColumns }}
         >
-          {columns.map((column) => (
-            <div
-              className={`${styles.headerCell} ${getCellAlignmentClass(column.key)}`}
-              role="columnheader"
-              key={column.key}
-            >
-              {column.label}
-            </div>
-          ))}
+          {columns.map((column) => {
+            const isSortable = Boolean(column.sortable && onSort);
+
+            return (
+              <div
+                className={`${styles.headerCell} ${getCellAlignmentClass(
+                  column.key,
+                )}`}
+                role="columnheader"
+                aria-sort={
+                  isSortable
+                    ? getAriaSortValue(column.key, sortKey, sortDirection)
+                    : undefined
+                }
+                key={column.key}
+              >
+                {isSortable ? (
+                  <button
+                    type="button"
+                    className={styles.sortButton}
+                    onClick={() => onSort?.(column.key)}
+                  >
+                    <span>{column.label}</span>
+                    <span className={styles.sortIndicator} aria-hidden="true">
+                      {getSortIndicator(column.key, sortKey, sortDirection)}
+                    </span>
+                  </button>
+                ) : (
+                  column.label
+                )}
+              </div>
+            );
+          })}
         </div>
 
         <div className={styles.body} role="rowgroup">

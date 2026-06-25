@@ -60,7 +60,7 @@
   height: 4.4rem;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 1rem;
   padding: 0 1.75rem;
   background: var(--app-surface);

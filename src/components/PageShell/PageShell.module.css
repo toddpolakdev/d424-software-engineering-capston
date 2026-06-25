@@ -46,6 +46,37 @@
   line-height: 1.1;
 }
 
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.titleIcon {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 0.9rem;
+  color: #ffffff;
+  font-size: 1.25rem;
+  box-shadow: var(--app-shadow);
+}
+
+.contacts {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.reports {
+  background: linear-gradient(135deg, #7c3aed, #2563eb);
+}
+
+.admin {
+  background: linear-gradient(135deg, #111827, #334155);
+}
+
 .description {
   max-width: 720px;
   margin: 16px 0 0;
@@ -65,6 +96,17 @@
 
   .header {
     flex-direction: column;
+  }
+
+  .titleRow {
+    align-items: flex-start;
+  }
+
+  .titleIcon {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
   }
 
   .actions {

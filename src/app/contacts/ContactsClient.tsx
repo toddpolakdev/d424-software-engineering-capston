@@ -9,6 +9,7 @@ import {
   FiMail,
   FiPhone,
   FiTrash2,
+  FiClock,
 } from "react-icons/fi";
 import { Avatar } from "@/components/Avatar/Avatar";
 import { Badge } from "@/components/Badge/Badge";
@@ -18,7 +19,7 @@ import {
   ContactForm,
   ContactFormValues,
 } from "@/components/ContactForm/ContactForm";
-import { DataGrid } from "@/components/DataGrid/DataGrid";
+import { DataGrid, type SortDirection } from "@/components/DataGrid/DataGrid";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { SearchField } from "@/components/SearchField/SearchField";
 import { ContactViewModel } from "@/lib/contact-mappers";
@@ -35,10 +36,10 @@ import styles from "./Contacts.module.css";
 type Contact = ContactViewModel;
 
 const contactColumns = [
-  { key: "contact", label: "Contact", width: "minmax(20rem, 2fr)" },
-  { key: "phone", label: "Phone", width: "minmax(10rem, 0.8fr)" },
-  { key: "company", label: "Company", width: "minmax(13rem, 1.2fr)" },
-  { key: "category", label: "Type", width: "6rem" },
+  { key: "contact", label: "Contact", width: "2fr", sortable: true },
+  { key: "phone", label: "Phone", sortable: true },
+  { key: "company", label: "Company", sortable: true },
+  { key: "category", label: "Type", width: "8rem", sortable: true },
   { key: "actions", label: "Actions", width: "7rem" },
 ];
 
@@ -76,6 +77,53 @@ function notesMatchSearch(
   return notes.toLowerCase().includes(normalizedSearchTerm);
 }
 
+function sortContacts<ContactType extends Contact>(
+  contacts: ContactType[],
+  sortKey: string,
+  sortDirection: SortDirection,
+) {
+  return [...contacts].sort((firstContact, secondContact) => {
+    const firstContactName =
+      `${firstContact.firstName} ${firstContact.lastName}`.trim();
+    const secondContactName =
+      `${secondContact.firstName} ${secondContact.lastName}`.trim();
+
+    const sortValues: Record<string, [string, string]> = {
+      contact: [firstContactName, secondContactName],
+      phone: [firstContact.phone, secondContact.phone],
+      company: [firstContact.company, secondContact.company],
+      category: [firstContact.category, secondContact.category],
+    };
+
+    const [firstValue, secondValue] = sortValues[sortKey] ?? sortValues.contact;
+
+    const result = firstValue.localeCompare(secondValue);
+
+    return sortDirection === "desc" ? -result : result;
+  });
+}
+
+function formatHistoryDate(createdAt: string) {
+  return new Intl.DateTimeFormat("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(createdAt));
+}
+
+function formatHistoryFieldName(fieldName: string) {
+  const fieldLabels: Record<string, string> = {
+    firstName: "First name",
+    lastName: "Last name",
+    email: "Email",
+    phone: "Phone",
+    company: "Company",
+    category: "Type",
+    notes: "Notes",
+  };
+
+  return fieldLabels[fieldName] ?? fieldName;
+}
+
 export function ContactsClient({
   initialContacts,
   canDeleteContacts,
@@ -89,6 +137,10 @@ export function ContactsClient({
   const [toastMessage, setToastMessage] = useState("");
   const [contactToDelete, setContactToDelete] = useState<Contact | null>(null);
   const [expandedNoteIds, setExpandedNoteIds] = useState<string[]>([]);
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [sortKey, setSortKey] = useState("contact");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+  const [expandedHistoryIds, setExpandedHistoryIds] = useState<string[]>([]);
 
   useEffect(() => {
     if (!toastMessage) {
@@ -102,11 +154,33 @@ export function ContactsClient({
     return () => window.clearTimeout(timeoutId);
   }, [toastMessage]);
 
+  function handleSort(columnKey: string) {
+    if (columnKey === sortKey) {
+      setSortDirection((currentDirection) =>
+        currentDirection === "asc" ? "desc" : "asc",
+      );
+      return;
+    }
+
+    setSortKey(columnKey);
+    setSortDirection("asc");
+  }
+
+  function handleTypeFilterChange(nextTypeFilter: string) {
+    setTypeFilter(nextTypeFilter);
+
+    if (nextTypeFilter !== "all" && sortKey === "category") {
+      setSortKey("contact");
+      setSortDirection("asc");
+    }
+  }
+
   function openAddForm() {
     setEditingContactId(null);
     setToastMessage("");
     setIsFormOpen(true);
   }
+
   function closeForm() {
     setEditingContactId(null);
     setIsFormOpen(false);
@@ -144,7 +218,8 @@ export function ContactsClient({
       const newContact = await createContact(values);
 
       setContacts((currentContacts) => [newContact, ...currentContacts]);
-      setSearchTerm("");
+      setTypeFilter("all");
+      setSearchTerm(newContact.email);
       setIsFormOpen(false);
       setToastMessage("Contact added successfully.");
       router.refresh();
@@ -195,13 +270,43 @@ export function ContactsClient({
     );
   }
 
-  const filteredContacts = filterContactsBySearch(contacts, searchTerm);
+  function toggleContactHistory(contactId: string) {
+    setExpandedHistoryIds((currentIds) =>
+      currentIds.includes(contactId)
+        ? currentIds.filter((id) => id !== contactId)
+        : [...currentIds, contactId],
+    );
+  }
 
-  const contactRows = filteredContacts.map((contact) => {
+  const contactTypes = Array.from(
+    new Set(contacts.map((contact) => contact.category)),
+  ).sort();
+
+  const visibleContactColumns = contactColumns.map((column) =>
+    column.key === "category" && typeFilter !== "all"
+      ? { ...column, sortable: false }
+      : column,
+  );
+
+  const typeFilteredContacts =
+    typeFilter === "all"
+      ? contacts
+      : contacts.filter((contact) => contact.category === typeFilter);
+
+  const filteredContacts = filterContactsBySearch(
+    typeFilteredContacts,
+    searchTerm,
+  );
+
+  const sortedContacts = sortContacts(filteredContacts, sortKey, sortDirection);
+
+  const contactRows = sortedContacts.map((contact) => {
     const contactName = `${contact.firstName} ${contact.lastName}`.trim();
     const hasNotes = Boolean(contact.notes?.trim());
     const notesMatch = notesMatchSearch(contact.notes, searchTerm);
     const notesAreExpanded = expandedNoteIds.includes(contact.id) || notesMatch;
+    const hasHistory = contact.history.length > 0;
+    const historyIsExpanded = expandedHistoryIds.includes(contact.id);
 
     return {
       id: contact.id,
@@ -247,6 +352,70 @@ export function ContactsClient({
                       text={contact.notes ?? ""}
                       searchTerm={searchTerm}
                     />
+                  </div>
+                </div>
+              ) : null}
+
+              {hasHistory ? (
+                <div className={styles.historyWrap}>
+                  <button
+                    type="button"
+                    className={styles.notesToggle}
+                    onClick={() => toggleContactHistory(contact.id)}
+                    aria-expanded={historyIsExpanded}
+                  >
+                    {historyIsExpanded ? (
+                      <FiChevronUp aria-hidden="true" />
+                    ) : (
+                      <FiChevronDown aria-hidden="true" />
+                    )}
+                    <span>History</span>
+                    <span className={styles.historyCount}>
+                      {contact.history.length}
+                    </span>
+                  </button>
+
+                  <div
+                    className={`${styles.contactHistory} ${
+                      historyIsExpanded ? styles.contactHistoryExpanded : ""
+                    }`}
+                  >
+                    {contact.history.map((historyItem) => (
+                      <div className={styles.historyItem} key={historyItem.id}>
+                        <p className={styles.historyText}>
+                          <FiClock aria-hidden="true" />
+                          {historyItem.action === "CREATED" ? (
+                            <span>
+                              <strong>{historyItem.changedByName}</strong>{" "}
+                              created{" "}
+                              <span className={styles.historyValue}>
+                                {historyItem.newValue}
+                              </span>
+                            </span>
+                          ) : (
+                            <span>
+                              <strong>{historyItem.changedByName}</strong>{" "}
+                              updated{" "}
+                              <strong>
+                                {formatHistoryFieldName(historyItem.fieldName)}
+                              </strong>{" "}
+                              from{" "}
+                              <span className={styles.historyValue}>
+                                {historyItem.oldValue}
+                              </span>{" "}
+                              to{" "}
+                              <span className={styles.historyValue}>
+                                {historyItem.newValue}
+                              </span>
+                            </span>
+                          )}
+                        </p>
+
+                        <p className={styles.historyDate}>
+                          {formatHistoryDate(historyItem.createdAt)}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ) : null}
@@ -363,8 +532,28 @@ export function ContactsClient({
         onChange={setSearchTerm}
       />
 
+      <div className={styles.filtersRow}>
+        <label className={styles.sortControl}>
+          <span className={styles.sortLabel}>Filter by Type</span>
+
+          <select
+            className={styles.sortSelect}
+            value={typeFilter}
+            onChange={(event) => handleTypeFilterChange(event.target.value)}
+          >
+            <option value="all">All Types</option>
+
+            {contactTypes.map((contactType) => (
+              <option key={contactType} value={contactType}>
+                {contactType}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       <p className={styles.resultCount}>
-        {searchTerm.trim()
+        {searchTerm.trim() || typeFilter !== "all"
           ? `${filteredContacts.length} matching contact${
               filteredContacts.length === 1 ? "" : "s"
             } out of ${contacts.length} total`
@@ -373,9 +562,12 @@ export function ContactsClient({
 
       {contactRows.length > 0 ? (
         <DataGrid
-          columns={contactColumns}
+          columns={visibleContactColumns}
           rows={contactRows}
-          resetPageKey={searchTerm}
+          resetPageKey={`${searchTerm}-${typeFilter}-${sortKey}-${sortDirection}`}
+          sortKey={sortKey}
+          sortDirection={sortDirection}
+          onSort={handleSort}
         />
       ) : (
         <EmptyState

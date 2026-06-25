@@ -3,6 +3,8 @@ import styles from "./PageShell.module.css";
 type PageShellProps = {
   eyebrow?: string;
   title: string;
+  titleIcon?: React.ReactNode;
+  titleIconVariant?: "contacts" | "reports" | "admin";
   description?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
@@ -11,6 +13,8 @@ type PageShellProps = {
 export function PageShell({
   eyebrow,
   title,
+  titleIcon,
+  titleIconVariant,
   description,
   actions,
   children,
@@ -21,7 +25,19 @@ export function PageShell({
         <header className={styles.header}>
           <div>
             {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-            <h1 className={styles.title}>{title}</h1>
+            <div className={styles.titleRow}>
+              {titleIcon ? (
+                <span
+                  className={`${styles.titleIcon} ${
+                    titleIconVariant ? styles[titleIconVariant] : ""
+                  }`}
+                >
+                  {titleIcon}
+                </span>
+              ) : null}
+
+              <h1 className={styles.title}>{title}</h1>
+            </div>
 
             {description && <p className={styles.description}>{description}</p>}
           </div>
