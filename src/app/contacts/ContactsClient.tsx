@@ -31,7 +31,7 @@ import {
   normalizeSearchTerm,
 } from "@/lib/search/contactSearch";
 import { HighlightedText } from "@/components/HighlightedText/HighlightedText";
-import styles from "./Contacts.module.css";
+import styles from "./contacts.module.css";
 
 type Contact = ContactViewModel;
 

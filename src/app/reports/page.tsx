@@ -8,7 +8,7 @@ import { requireUser } from "@/lib/auth-guards";
 import { ContactSummaryReport } from "@/lib/reports/ContactSummaryReport";
 import { CompanyReport } from "@/lib/reports/CompanyReport";
 import { generateContactReportSummary } from "@/lib/reports/contactReportHelpers";
-import styles from "./Reports.module.css";
+import styles from "./reports.module.css";
 
 const reportColumns = [
   { key: "label", label: "Report Item" },
