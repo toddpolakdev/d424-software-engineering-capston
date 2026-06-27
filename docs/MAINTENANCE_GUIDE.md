@@ -198,7 +198,7 @@ If new report types are added, they should follow the existing object-oriented r
 
 ## Object-Oriented Code Maintenance
 
-The project includes object-oriented programming concepts through entity and report classes.
+The project includes object-oriented programming concepts through entity, report, and contact history event classes.
 
 When maintaining OOP code:
 
@@ -206,6 +206,9 @@ When maintaining OOP code:
 - Keep shared report behavior in `BaseReport`.
 - Add new report types by extending `BaseReport`.
 - Keep report calculations out of UI components when possible.
+- Keep shared history event behavior in `BaseHistoryEvent`.
+- Add new contact history event types by extending `BaseHistoryEvent`.
+- Keep contact history comparison logic out of server actions when possible.
 - Keep mapping and formatting logic in helper files instead of page components.
 
 This keeps the project easier to maintain and easier to explain during review.

@@ -149,12 +149,28 @@ classDiagram
         +generate()
     }
 
+    class BaseHistoryEvent {
+        +normalizeValue()
+        +hasChanged()
+        +getChanges()
+    }
+
+    class ContactUpdatedHistoryEvent {
+        +getChanges()
+    }
+
+    class ContactCreatedHistoryEvent {
+        +getChanges()
+    }
+
     BaseEntity <|-- User
     BaseEntity <|-- Contact
     BaseReport <|-- ContactSummaryReport
     BaseReport <|-- CompanyReport
+    BaseHistoryEvent <|-- ContactUpdatedHistoryEvent
+    BaseHistoryEvent <|-- ContactCreatedHistoryEvent
 ```
 
 ## Diagram Summary
 
-The diagrams show that Capstone CRM uses a full-stack architecture with a Next.js front end, server-side actions, Prisma ORM, authentication, and a Neon PostgreSQL database. The database diagram shows the relationship between users, contacts, and contact history. The workflow diagram explains how users sign in, access protected pages, manage contacts, and view reports. The object-oriented diagram shows how inheritance, polymorphism, and encapsulation are represented through entity and report classes.
+The diagrams show that Capstone CRM uses a full-stack architecture with a Next.js front end, server-side actions, Prisma ORM, authentication, and a Neon PostgreSQL database. The database diagram shows the relationship between users, contacts, and contact history. The workflow diagram explains how users sign in, access protected pages, manage contacts, and view reports. The object-oriented diagram shows how inheritance, polymorphism, and encapsulation are represented through entity classes, report classes, and contact history event classes.
