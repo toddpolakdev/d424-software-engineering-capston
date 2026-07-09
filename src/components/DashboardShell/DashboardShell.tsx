@@ -29,48 +29,61 @@ export function DashboardShell({
 
   return (
     <main className={styles.page}>
-      <aside className={styles.sidebar} aria-label="Main navigation">
-        <Link
-          className={`${styles.sideLink} ${
-            activePage === "home" ? styles.activeSideLink : ""
-          }`}
-          href="/"
-        >
-          <HomeIcon size={20} />
-          <span>Home</span>
-        </Link>
+      <aside className={styles.sidebar}>
+        {user ? (
+          <div className={styles.userBadge}>
+            <span className={styles.avatar}>{userInitial}</span>
 
-        <Link
-          className={`${styles.sideLink} ${
-            activePage === "contacts" ? styles.activeSideLink : ""
-          }`}
-          href="/contacts"
-        >
-          <ContactRound size={20} />
-          <span>Contacts</span>
-        </Link>
+            <div className={styles.userText}>
+              <strong>{user.name ?? user.email}</strong>
+              <span>{user.role === "ADMIN" ? "Admin" : "Standard User"}</span>
+            </div>
+          </div>
+        ) : null}
 
-        <Link
-          className={`${styles.sideLink} ${
-            activePage === "reports" ? styles.activeSideLink : ""
-          }`}
-          href="/reports"
-        >
-          <BarChart3 size={20} />
-          <span>Reports</span>
-        </Link>
-
-        {isAdmin ? (
+        <nav className={styles.sideNav} aria-label="Main navigation">
           <Link
             className={`${styles.sideLink} ${
-              activePage === "admin" ? styles.activeSideLink : ""
+              activePage === "home" ? styles.activeSideLink : ""
             }`}
-            href="/admin/users"
+            href="/"
           >
-            <Users size={20} />
-            <span>Admin</span>
+            <HomeIcon size={20} />
+            <span>Home</span>
           </Link>
-        ) : null}
+
+          <Link
+            className={`${styles.sideLink} ${
+              activePage === "contacts" ? styles.activeSideLink : ""
+            }`}
+            href="/contacts"
+          >
+            <ContactRound size={20} />
+            <span>Contacts</span>
+          </Link>
+
+          <Link
+            className={`${styles.sideLink} ${
+              activePage === "reports" ? styles.activeSideLink : ""
+            }`}
+            href="/reports"
+          >
+            <BarChart3 size={20} />
+            <span>Reports</span>
+          </Link>
+
+          {isAdmin ? (
+            <Link
+              className={`${styles.sideLink} ${
+                activePage === "admin" ? styles.activeSideLink : ""
+              }`}
+              href="/admin/users"
+            >
+              <Users size={20} />
+              <span>Admin</span>
+            </Link>
+          ) : null}
+        </nav>
       </aside>
 
       <section className={styles.workspace}>
@@ -89,16 +102,6 @@ export function DashboardShell({
 
           {user ? (
             <div className={styles.userMenu}>
-              <div className={styles.userBadge}>
-                <span className={styles.avatar}>{userInitial}</span>
-
-                <div className={styles.userText}>
-                  <strong>{user.name ?? user.email}</strong>
-                  <span>
-                    {user.role === "ADMIN" ? "Admin" : "Standard User"}
-                  </span>
-                </div>
-              </div>
               <ThemeToggle />
               <LogoutButton />
             </div>
