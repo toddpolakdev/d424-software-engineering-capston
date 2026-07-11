@@ -254,7 +254,6 @@ export function ContactsClient({
       setTypeFilter("all");
       setContactToDelete(null);
       setToastMessage("Contact deleted successfully.");
-      window.location.assign("/contacts");
     });
   }
 
