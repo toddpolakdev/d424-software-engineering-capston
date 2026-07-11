@@ -7,7 +7,7 @@ import { canDeleteContacts } from "@/lib/permissions/rolePermissions";
 import { FiUsers } from "react-icons/fi";
 
 export default async function ContactsPage() {
-  const user = await requireUser();
+  const user = await requireUser("/contacts");
   const userCanDeleteContacts = canDeleteContacts(user);
   const contacts = await getContacts();
 

@@ -179,6 +179,7 @@
   }
 
   .rowGroup {
+    min-width: 0;
     overflow: hidden;
     border: 1px solid var(--app-border);
     border-radius: 1rem;
@@ -218,7 +219,7 @@
   .categoryColumn,
   .actionsColumn {
     display: grid;
-    grid-template-columns: 5.25rem minmax(0, 1fr);
+    grid-template-columns: minmax(4.75rem, 32%) minmax(0, 1fr);
     align-items: center;
     column-gap: 0.75rem;
   }
@@ -257,13 +258,12 @@
   }
 
   .categoryColumn {
-    grid-template-columns: 5.25rem max-content;
+    grid-template-columns: minmax(4.75rem, 32%) minmax(0, 1fr);
     justify-content: start;
   }
 
   .categoryColumn > * {
     justify-self: start;
-    width: fit-content;
-    max-width: max-content;
+    max-width: 100%;
   }
 }

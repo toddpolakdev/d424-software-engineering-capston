@@ -6,6 +6,7 @@ import { signIn } from "@/auth";
 
 export type LoginFormState = {
   message: string;
+  redirectTo?: string;
 };
 
 function getSafeCallbackUrl(callbackUrl: FormDataEntryValue | null) {
@@ -39,6 +40,7 @@ export async function loginAction(
       email,
       password,
       redirectTo: callbackUrl,
+      redirect: false,
     });
   } catch (error) {
     if (error instanceof AuthError) {
@@ -52,5 +54,6 @@ export async function loginAction(
 
   return {
     message: "",
+    redirectTo: callbackUrl,
   };
 }

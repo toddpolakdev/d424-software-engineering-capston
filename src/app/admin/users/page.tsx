@@ -1,5 +1,5 @@
 import { FiShield, FiUsers } from "react-icons/fi";
-import { prisma } from "@/lib/prisma";
+import { withPrismaRetry } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guards";
 import { DashboardShell } from "@/components/DashboardShell/DashboardShell";
 import { PageShell } from "@/components/PageShell/PageShell";
@@ -20,20 +20,22 @@ function formatDate(date: Date) {
 }
 
 export default async function AdminUsersPage() {
-  const user = await requireAdmin();
+  const user = await requireAdmin("/admin/users");
 
-  const users = await prisma.user.findMany({
-    orderBy: {
-      createdAt: "asc",
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      createdAt: true,
-    },
-  });
+  const users = await withPrismaRetry((client) =>
+    client.user.findMany({
+      orderBy: {
+        createdAt: "asc",
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+      },
+    }),
+  );
 
   const adminCount = users.filter((appUser) => appUser.role === "ADMIN").length;
   const standardUserCount = users.filter(

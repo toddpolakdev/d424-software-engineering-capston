@@ -1,19 +1,17 @@
-import Link from "next/link";
 import {
   BarChart3,
   ClipboardCheck,
   ContactRound,
   FileText,
   LayoutDashboard,
-  LoaderCircle,
   LockKeyhole,
   MoonStar,
   Search,
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { auth } from "@/auth";
 import { DashboardShell } from "@/components/DashboardShell/DashboardShell";
+import { getCurrentUser } from "@/lib/auth-guards";
 import styles from "./page.module.css";
 
 const quickStarts = [
@@ -78,18 +76,16 @@ const featureCards = [
       "Theme support updates the dashboard, forms, tables, and cards.",
     icon: MoonStar,
   },
-  {
-    title: "Loading Experience",
-    description:
-      "Route-specific loading screens provide a smoother dashboard feel.",
-    icon: LoaderCircle,
-  },
 ];
 
 export default async function Home() {
-  const session = await auth();
-  const user = session?.user;
+  const user = await getCurrentUser();
   const isAdmin = user?.role === "ADMIN";
+  const pageLoaderLinkProps = user
+    ? {
+        "data-page-loader-link": true,
+      }
+    : {};
 
   const visibleQuickStarts = isAdmin
     ? [...quickStarts, adminQuickStart]
@@ -108,12 +104,20 @@ export default async function Home() {
           </p>
 
           <div className={styles.heroActions}>
-            <Link className={styles.primaryButton} href="/contacts">
+            <a
+              className={styles.primaryButton}
+              href="/contacts"
+              {...pageLoaderLinkProps}
+            >
               Open Contacts
-            </Link>
-            <Link className={styles.secondaryButton} href="/reports">
+            </a>
+            <a
+              className={styles.secondaryButton}
+              href="/reports"
+              {...pageLoaderLinkProps}
+            >
               View Reports
-            </Link>
+            </a>
           </div>
         </div>
       </div>
@@ -129,17 +133,18 @@ export default async function Home() {
             const Icon = item.icon;
 
             return (
-              <Link
+              <a
+                key={item.title}
                 className={styles.quickCard}
                 href={item.href}
-                key={item.title}
+                {...pageLoaderLinkProps}
               >
                 <Icon size={22} />
                 <div>
                   <h3>{item.title}</h3>
                   <p>{item.description}</p>
                 </div>
-              </Link>
+              </a>
             );
           })}
         </div>

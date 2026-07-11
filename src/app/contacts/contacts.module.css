@@ -259,10 +259,12 @@
 @media (max-width: 700px) {
   .toolbar {
     justify-content: stretch;
+    margin-bottom: 1rem;
   }
 
   .toolbar > * {
     width: 100%;
+    min-width: 0;
   }
 
   .resultCount {
@@ -277,6 +279,13 @@
   .sortControl {
     align-items: flex-start;
     flex-direction: column;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sortSelect {
+    width: 100%;
+    min-width: 0;
   }
 
   .contactCell {
@@ -314,6 +323,16 @@
 
   .inlineEditForm {
     padding: 0;
+  }
+
+  .contactHistory {
+    max-width: 100%;
+  }
+
+  .historyItem,
+  .historyText {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .toast {

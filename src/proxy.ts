@@ -1,11 +1,35 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
 
-import { auth } from "@/auth";
+function getAuthSecret() {
+  const secret = process.env.AUTH_SECRET;
 
-export const proxy = auth((request) => {
-  const isLoggedIn = Boolean(request.auth?.user);
+  if (!secret) {
+    throw new Error("AUTH_SECRET is not defined");
+  }
 
-  if (!isLoggedIn) {
+  return secret;
+}
+
+function isPrefetchRequest(request: NextRequest) {
+  return (
+    request.headers.get("next-router-prefetch") === "1" ||
+    request.headers.get("purpose") === "prefetch" ||
+    request.headers.get("sec-purpose")?.includes("prefetch") === true
+  );
+}
+
+export async function proxy(request: NextRequest) {
+  if (isPrefetchRequest(request)) {
+    return new NextResponse(null, { status: 204 });
+  }
+
+  const token = await getToken({
+    req: request,
+    secret: getAuthSecret(),
+  });
+
+  if (!token) {
     const loginUrl = new URL("/login", request.nextUrl.origin);
 
     loginUrl.searchParams.set(
@@ -17,8 +41,8 @@ export const proxy = auth((request) => {
   }
 
   return NextResponse.next();
-});
+}
 
 export const config = {
-  matcher: ["/contacts/:path*", "/reports/:path*", "/admin/:path*"],
+  matcher: ["/admin/:path*"],
 };

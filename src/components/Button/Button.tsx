@@ -1,4 +1,3 @@
-import Link from "next/link";
 import styles from "./Button.module.css";
 
 type ButtonVariant = "primary" | "secondary" | "danger";
@@ -22,9 +21,9 @@ export function Button({
 
   if (href) {
     return (
-      <Link className={className} href={href}>
+      <a className={className} href={href} data-page-loader-link>
         {children}
-      </Link>
+      </a>
     );
   }
 

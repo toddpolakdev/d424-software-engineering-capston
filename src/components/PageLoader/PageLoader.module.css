@@ -1,4 +1,7 @@
 .overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
   min-height: 100vh;
   display: grid;
   place-items: center;

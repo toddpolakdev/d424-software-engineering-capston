@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
+import { getServerTheme } from "@/lib/server-theme";
+import { themeCookieName, themeStorageKey } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,7 +23,14 @@ export const metadata: Metadata = {
 const themeScript = `
   (function () {
     try {
-      var savedTheme = localStorage.getItem("theme");
+      var cookieTheme = document.cookie
+        .split("; ")
+        .find(function (item) {
+          return item.indexOf("${themeCookieName}=") === 0;
+        });
+      var savedCookieTheme = cookieTheme ? cookieTheme.split("=")[1] : null;
+      var savedStorageTheme = localStorage.getItem("${themeStorageKey}");
+      var savedTheme = savedCookieTheme || savedStorageTheme;
       var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       var theme = savedTheme === "dark" || savedTheme === "light"
         ? savedTheme
@@ -29,28 +39,42 @@ const themeScript = `
           : "light";
 
       document.documentElement.dataset.theme = theme;
+      delete document.documentElement.dataset.themePending;
+      document.cookie = "${themeCookieName}=" + theme + "; Path=/; Max-Age=31536000; SameSite=Lax";
+      localStorage.setItem("${themeStorageKey}", theme);
     } catch (error) {
       document.documentElement.dataset.theme = "light";
+      delete document.documentElement.dataset.themePending;
     }
   })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialTheme = await getServerTheme();
+
   return (
     <html
       lang="en"
+      data-theme={initialTheme}
+      data-theme-pending={initialTheme ? undefined : "true"}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <Script
+          id="theme-script"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: themeScript }}
+        />
       </head>
 
-      <body> {children}</body>
+      <body>
+        {children}
+      </body>
     </html>
   );
 }

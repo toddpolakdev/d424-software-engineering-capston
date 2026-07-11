@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { getPrismaClient } from "@/lib/prisma";
 import { mapContactToViewModel } from "@/lib/contact-mappers";
 import { requireUser, requireAdmin } from "@/lib/auth-guards";
 import { validateContact } from "@/lib/validation/contactValidation";
@@ -20,6 +20,7 @@ export type ContactFormValues = {
 
 export async function createContact(values: ContactFormValues) {
   const user = await requireUser();
+  const prisma = getPrismaClient();
 
   if (!user.email) {
     throw new Error("A user email is required to create a contact.");
@@ -115,6 +116,7 @@ export async function createContact(values: ContactFormValues) {
 
 export async function updateContact(id: string, values: ContactFormValues) {
   const user = await requireUser();
+  const prisma = getPrismaClient();
 
   if (!user.email) {
     throw new Error("A user email is required to update a contact.");
@@ -236,6 +238,8 @@ export async function updateContact(id: string, values: ContactFormValues) {
 
 export async function deleteContact(id: string) {
   await requireAdmin();
+  const prisma = getPrismaClient();
+
   await prisma.contact.delete({
     where: {
       id,

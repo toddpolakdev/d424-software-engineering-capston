@@ -23,7 +23,6 @@ import { DataGrid, type SortDirection } from "@/components/DataGrid/DataGrid";
 import { EmptyState } from "@/components/EmptyState/EmptyState";
 import { SearchField } from "@/components/SearchField/SearchField";
 import { ContactViewModel } from "@/lib/contact-mappers";
-import { useRouter } from "next/navigation";
 import { createContact, updateContact, deleteContact } from "./actions";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import {
@@ -126,7 +125,6 @@ export function ContactsClient({
   initialContacts,
   canDeleteContacts,
 }: ContactsClientProps) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [contacts, setContacts] = useState<Contact[]>(initialContacts);
   const [searchTerm, setSearchTerm] = useState("");
@@ -206,7 +204,6 @@ export function ContactsClient({
 
         setEditingContactId(null);
         setToastMessage("Contact updated successfully.");
-        router.refresh();
       });
 
       return;
@@ -220,7 +217,6 @@ export function ContactsClient({
       setSearchTerm(newContact.email);
       setIsFormOpen(false);
       setToastMessage("Contact added successfully.");
-      router.refresh();
     });
   }
 
@@ -258,8 +254,7 @@ export function ContactsClient({
       setTypeFilter("all");
       setContactToDelete(null);
       setToastMessage("Contact deleted successfully.");
-      router.replace("/contacts");
-      router.refresh();
+      window.location.assign("/contacts");
     });
   }
 

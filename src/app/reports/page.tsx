@@ -1,5 +1,5 @@
 import { FiBriefcase, FiClock, FiPieChart, FiUsers } from "react-icons/fi";
-import { prisma } from "@/lib/prisma";
+import { withPrismaRetry } from "@/lib/prisma";
 import { DataGrid } from "@/components/DataGrid/DataGrid";
 import { PageShell } from "@/components/PageShell/PageShell";
 import { StatCard } from "@/components/StatCard/StatCard";
@@ -22,29 +22,31 @@ function formatDateTime(date: Date) {
 }
 
 export default async function ReportsPage() {
-  const user = await requireUser();
+  const user = await requireUser("/reports");
 
   const generatedAt = new Date();
 
-  const contacts = await prisma.contact.findMany({
-    orderBy: {
-      createdAt: "desc",
-    },
-    select: {
-      id: true,
-      firstName: true,
-      lastName: true,
-      company: true,
-      category: true,
-      createdAt: true,
-      owner: {
-        select: {
-          name: true,
-          email: true,
+  const contacts = await withPrismaRetry((client) =>
+    client.contact.findMany({
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        company: true,
+        category: true,
+        createdAt: true,
+        owner: {
+          select: {
+            name: true,
+            email: true,
+          },
         },
       },
-    },
-  });
+    }),
+  );
 
   const report = generateContactReportSummary(contacts);
   const recentlyAddedContacts = contacts.slice(0, 5);

@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
-import { prisma } from "@/lib/prisma";
+import { withPrismaRetry } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
 
 type AppRole = "ADMIN" | "USER";
@@ -65,11 +65,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           return null;
         }
 
-        const user = await prisma.user.findUnique({
-          where: {
-            email,
-          },
-        });
+        const user = await withPrismaRetry((client) =>
+          client.user.findUnique({
+            where: {
+              email,
+            },
+          }),
+        );
 
         if (!user || !user.passwordHash) {
           return null;

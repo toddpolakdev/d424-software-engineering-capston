@@ -1,7 +1,9 @@
-import Link from "next/link";
+/* eslint-disable @next/next/no-html-link-for-pages */
 import { BarChart3, ContactRound, HomeIcon, Users } from "lucide-react";
 import { LogoutButton } from "@/components/LogoutButton/LogoutButton";
+import { PageTransitionLoader } from "@/components/PageLoader/PageTransitionLoader";
 import { ThemeToggle } from "@/components/ThemeToggle/ThemeToggle";
+import { getServerThemeOrDefault } from "@/lib/server-theme";
 import styles from "./DashboardShell.module.css";
 
 type DashboardShellUser = {
@@ -16,11 +18,12 @@ type DashboardShellProps = {
   children: React.ReactNode;
 };
 
-export function DashboardShell({
+export async function DashboardShell({
   activePage,
   user,
   children,
 }: DashboardShellProps) {
+  const initialTheme = await getServerThemeOrDefault();
   const isAdmin = user?.role === "ADMIN";
   const userInitial =
     user?.name?.charAt(0).toUpperCase() ??
@@ -29,6 +32,8 @@ export function DashboardShell({
 
   return (
     <main className={styles.page}>
+      {user ? <PageTransitionLoader /> : null}
+
       <aside className={styles.sidebar}>
         {user ? (
           <div className={styles.userBadge}>
@@ -42,46 +47,50 @@ export function DashboardShell({
         ) : null}
 
         <nav className={styles.sideNav} aria-label="Main navigation">
-          <Link
+          <a
             className={`${styles.sideLink} ${
               activePage === "home" ? styles.activeSideLink : ""
             }`}
             href="/"
+            data-page-loader-link
           >
             <HomeIcon size={20} />
             <span>Home</span>
-          </Link>
+          </a>
 
-          <Link
+          <a
             className={`${styles.sideLink} ${
               activePage === "contacts" ? styles.activeSideLink : ""
             }`}
             href="/contacts"
+            data-page-loader-link
           >
             <ContactRound size={20} />
             <span>Contacts</span>
-          </Link>
+          </a>
 
-          <Link
+          <a
             className={`${styles.sideLink} ${
               activePage === "reports" ? styles.activeSideLink : ""
             }`}
             href="/reports"
+            data-page-loader-link
           >
             <BarChart3 size={20} />
             <span>Reports</span>
-          </Link>
+          </a>
 
           {isAdmin ? (
-            <Link
+            <a
               className={`${styles.sideLink} ${
                 activePage === "admin" ? styles.activeSideLink : ""
               }`}
               href="/admin/users"
+              data-page-loader-link
             >
               <Users size={20} />
               <span>Admin</span>
-            </Link>
+            </a>
           ) : null}
         </nav>
       </aside>
@@ -102,13 +111,13 @@ export function DashboardShell({
 
           {user ? (
             <div className={styles.userMenu}>
-              <ThemeToggle />
+              <ThemeToggle initialTheme={initialTheme} />
               <LogoutButton />
             </div>
           ) : (
-            <Link className={styles.loginLink} href="/login">
+            <a className={styles.loginLink} href="/login">
               Sign in
-            </Link>
+            </a>
           )}
         </header>
 

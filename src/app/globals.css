@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   --app-bg: #f8fafc;
   --app-bg-soft: #eef4ff;
   --app-surface: #ffffff;
@@ -25,6 +27,8 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
+
   --app-bg: #020617;
   --app-bg-soft: #0f172a;
   --app-surface: #111827;
@@ -48,6 +52,21 @@
   --app-highlight: #92400e;
 
   --app-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme-pending="true"] {
+  background: #0f172a;
+  color-scheme: dark;
+}
+
+html[data-theme-pending="true"] body {
+  visibility: hidden;
+}
+
+html[data-theme-pending="true"] *,
+html[data-theme-pending="true"] *::before,
+html[data-theme-pending="true"] *::after {
+  transition: none !important;
 }
 
 * {
