@@ -1,3 +1,5 @@
+import { formatAppDateTime } from "@/lib/date-format";
+
 export type ReportRow = {
   id: string;
   values: {
@@ -25,17 +27,11 @@ export abstract class BaseReport {
   }
 
   getFormattedGeneratedAt() {
-    return new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(this.generatedAt);
+    return formatAppDateTime(this.generatedAt);
   }
 
   protected formatDateTime(date: Date) {
-    return new Intl.DateTimeFormat("en-US", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    }).format(date);
+    return formatAppDateTime(date);
   }
 
   abstract generateRows(): ReportRow[];

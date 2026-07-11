@@ -5,6 +5,7 @@ import { DashboardShell } from "@/components/DashboardShell/DashboardShell";
 import { PageShell } from "@/components/PageShell/PageShell";
 import { DataGrid } from "@/components/DataGrid/DataGrid";
 import { StatCard } from "@/components/StatCard/StatCard";
+import { formatAppDate } from "@/lib/date-format";
 import styles from "./Users.module.css";
 
 const userColumns = [
@@ -15,9 +16,7 @@ const userColumns = [
 ];
 
 function formatDate(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-  }).format(date);
+  return formatAppDate(date);
 }
 
 export default async function AdminUsersPage() {

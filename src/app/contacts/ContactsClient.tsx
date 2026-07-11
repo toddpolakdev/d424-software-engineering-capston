@@ -31,6 +31,7 @@ import {
   normalizeSearchTerm,
 } from "@/lib/search/contactSearch";
 import { HighlightedText } from "@/components/HighlightedText/HighlightedText";
+import { formatAppDateTime } from "@/lib/date-format";
 import styles from "./contacts.module.css";
 
 type Contact = ContactViewModel;
@@ -104,10 +105,7 @@ function sortContacts<ContactType extends Contact>(
 }
 
 function formatHistoryDate(createdAt: string) {
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(createdAt));
+  return formatAppDateTime(createdAt);
 }
 
 function formatHistoryFieldName(fieldName: string) {
@@ -256,8 +254,11 @@ export function ContactsClient({
         closeForm();
       }
 
+      setSearchTerm("");
+      setTypeFilter("all");
       setContactToDelete(null);
       setToastMessage("Contact deleted successfully.");
+      router.replace("/contacts");
       router.refresh();
     });
   }

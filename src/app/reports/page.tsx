@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth-guards";
 import { ContactSummaryReport } from "@/lib/reports/ContactSummaryReport";
 import { CompanyReport } from "@/lib/reports/CompanyReport";
 import { generateContactReportSummary } from "@/lib/reports/contactReportHelpers";
+import { formatAppDateTime } from "@/lib/date-format";
 import styles from "./reports.module.css";
 
 const reportColumns = [
@@ -17,10 +18,7 @@ const reportColumns = [
 ];
 
 function formatDateTime(date: Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+  return formatAppDateTime(date);
 }
 
 export default async function ReportsPage() {

@@ -17,7 +17,7 @@ export async function requireAdmin() {
   const user = await requireUser();
 
   if (user.role !== "ADMIN") {
-    redirect("/contacts");
+    redirect("/");
   }
 
   return user;
