@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import { getCurrentUser } from "@/lib/auth-guards";
 import { LoginForm } from "./LoginForm";
 import styles from "./LoginPage.module.css";
 
 type LoginPageProps = {
   searchParams: Promise<{
     callbackUrl?: string;
+    force?: string;
   }>;
 };
 
@@ -23,11 +24,12 @@ function getSafeCallbackUrl(callbackUrl?: string) {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const session = await auth();
-  const { callbackUrl } = await searchParams;
+  const user = await getCurrentUser();
+  const { callbackUrl, force } = await searchParams;
   const safeCallbackUrl = getSafeCallbackUrl(callbackUrl);
+  const shouldForceLogin = force === "1" || force === "true";
 
-  if (session?.user) {
+  if (user && !shouldForceLogin) {
     redirect(safeCallbackUrl);
   }
 

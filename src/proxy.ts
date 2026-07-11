@@ -19,6 +19,13 @@ function isPrefetchRequest(request: NextRequest) {
   );
 }
 
+function requestUsesSecureCookies(request: NextRequest) {
+  return (
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto") === "https"
+  );
+}
+
 export async function proxy(request: NextRequest) {
   if (isPrefetchRequest(request)) {
     return new NextResponse(null, { status: 204 });
@@ -27,6 +34,7 @@ export async function proxy(request: NextRequest) {
   const token = await getToken({
     req: request,
     secret: getAuthSecret(),
+    secureCookie: requestUsesSecureCookies(request),
   });
 
   if (!token) {

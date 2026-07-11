@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
-import { getToken } from "next-auth/jwt";
+import { auth } from "@/auth";
 
 export type AppRole = "ADMIN" | "USER";
 
@@ -15,50 +14,29 @@ function isAppRole(role: unknown): role is AppRole {
   return role === "ADMIN" || role === "USER";
 }
 
-function getAuthSecret() {
-  const secret = process.env.AUTH_SECRET;
-
-  if (!secret) {
-    throw new Error("AUTH_SECRET is not defined");
-  }
-
-  return secret;
-}
-
 export async function getCurrentUser(): Promise<AppUser | null> {
-  const requestHeaders = await headers();
-  const token = await getToken({
-    req: {
-      headers: requestHeaders,
-    },
-    secret: getAuthSecret(),
-  });
+  const session = await auth();
+  const sessionUser = session?.user;
+  const id = sessionUser?.id;
 
-  const id =
-    typeof token?.id === "string"
-      ? token.id
-      : typeof token?.sub === "string"
-        ? token.sub
-        : null;
-
-  if (!id || !isAppRole(token?.role)) {
+  if (!id || !isAppRole(sessionUser?.role)) {
     return null;
   }
 
   return {
     id,
-    name: typeof token.name === "string" ? token.name : null,
-    email: typeof token.email === "string" ? token.email : null,
-    role: token.role,
+    name: sessionUser.name,
+    email: sessionUser.email,
+    role: sessionUser.role,
   };
 }
 
 function getLoginPath(callbackUrl = "/") {
-  const loginUrl = new URL("http://localhost/login");
+  const loginUrl = new URLSearchParams({
+    callbackUrl,
+  });
 
-  loginUrl.searchParams.set("callbackUrl", callbackUrl);
-
-  return `${loginUrl.pathname}${loginUrl.search}`;
+  return `/login?${loginUrl.toString()}`;
 }
 
 export async function requireUser(callbackUrl?: string) {
