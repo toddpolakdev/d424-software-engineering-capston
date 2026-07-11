@@ -115,7 +115,7 @@ export async function DashboardShell({
               <LogoutButton />
             </div>
           ) : (
-            <a className={styles.loginLink} href="/login?force=1">
+            <a className={styles.loginLink} href="/login">
               Sign in
             </a>
           )}
