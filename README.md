@@ -58,8 +58,10 @@ Create a `.env` file in the root of the project.
 
 ```env
 DATABASE_URL="your-neon-or-local-postgresql-connection-string"
+DIRECT_URL="your-neon-or-local-postgresql-connection-string"
 AUTH_SECRET="your-auth-secret"
-NEXTAUTH_URL="http://localhost:3000"
+AUTH_URL="http://localhost:3000"
+AUTH_TRUST_HOST=true
 ```
 
 If the project uses `NEXTAUTH_SECRET` instead of `AUTH_SECRET`, use the variable name already configured in the authentication files.
