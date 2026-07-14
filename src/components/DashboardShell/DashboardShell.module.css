@@ -179,9 +179,8 @@
 }
 
 .content {
-  max-width: 86rem;
-  margin: 0 auto;
-  padding: 2rem 1.75rem 4rem;
+  width: 100%;
+  padding: 0.75rem 0.75rem 4rem;
 }
 
 @media (max-width: 700px) {

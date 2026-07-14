@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "test": "vitest run"
+    "test": "vitest run",
+    "docker:build": "docker build -t capstone-crm:latest .",
+    "docker:run": "docker run --env-file .env.docker -p 3000:3000 capstone-crm:latest",
+    "deploy:vercel": "bash scripts/deploy-vercel.sh"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
